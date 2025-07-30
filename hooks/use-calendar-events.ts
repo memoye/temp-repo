@@ -1,33 +1,18 @@
-// handleCreateEvent(data);
-
-import { Schedules } from "@/services/schedules";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarProps } from "react-big-calendar";
+import { Schedules } from "@/services/schedules";
+import { transformCalendarEvent } from "@/lib/utils";
 
-// const newEvent = {
-//   title: data.title,
-//   start: new Date(data.start),
-//   end: new Date(data.end),
-// };
-// setEvents([...events, newEvent]);
-
-// export function useCalendarEvents() {
-//   return "Cal ev";
-// }
-
-export function useFirmEvents() {
-  const query = useQuery({
-    queryKey: ["events", "firm"],
-    queryFn: Schedules.events.getUserEvents, //  getFirmEvents,
+export function useCalendarEvents(tab: "firm" | "personal") {
+  const eventsQuery = useQuery({
+    queryKey: ["schedules", "events", tab],
+    queryFn:
+      tab === "personal" ? Schedules.events.getUserEvents : Schedules.events.getFirmEvents,
+    select: (data) => data.payload.map(transformCalendarEvent),
     staleTime: 30 * 1000,
   });
 
-  const firmEvents: CalendarProps["events"] =
-    query.data?.payload.map((event) => ({
-      title: event.title,
-      start: new Date(event.scheduledAt),
-      end: new Date(event.endTime),
-    })) || [];
-
-  return { firmEvents, ...query };
+  return {
+    events: eventsQuery.data || [],
+    ...eventsQuery,
+  };
 }

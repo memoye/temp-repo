@@ -44,7 +44,7 @@ class ConnectService {
   }
 
   async getFirmDetails() {
-    return api.post<Firm>("/law-firm/details", { ...config });
+    return api.get<Firm>("/law-firm/details", { ...config });
   }
 
   readonly users = {

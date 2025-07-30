@@ -59,6 +59,7 @@ export function FontBackgroundToolbarPlugin({ className }: { className?: string 
       style={{
         borderBottomColor: !bgColor || bgColor === "transparent" ? "inherit" : bgColor,
       }}
+      defaultColor="transparent"
     />
   );
 }

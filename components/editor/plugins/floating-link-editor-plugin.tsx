@@ -225,6 +225,7 @@ function FloatingLinkEditor({
           <Button
             size="icon"
             variant="ghost"
+            type="button"
             onClick={() => {
               setIsLinkEditMode(false);
               setIsLink(false);
@@ -233,7 +234,12 @@ function FloatingLinkEditor({
           >
             <XIcon className="size-4" />
           </Button>
-          <Button size="icon" onClick={handleLinkSubmission} className="shrink-0">
+          <Button
+            type="button"
+            size="icon"
+            onClick={handleLinkSubmission}
+            className="shrink-0"
+          >
             <CheckIcon className="size-4" />
           </Button>
         </div>
@@ -249,6 +255,7 @@ function FloatingLinkEditor({
           </a>
           <div className="flex">
             <Button
+              type="button"
               size="icon"
               variant="ghost"
               onClick={() => {
@@ -259,6 +266,7 @@ function FloatingLinkEditor({
               <PencilIcon className="size-4" />
             </Button>
             <Button
+              type="button"
               size="icon"
               variant="destructive"
               onClick={() => {

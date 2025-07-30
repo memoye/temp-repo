@@ -71,6 +71,7 @@ export const getUserSchema = (as?: string, message?: string) => {
     {
       message,
       invalid_type_error: "Select Individual or Organization",
+      required_error: message,
     },
   );
 };

@@ -11,7 +11,7 @@ export function ErrorPage({ error, reset }: { error: Error; reset: () => void })
         <div className="text-foreground-light mt-4 mb-3">
           <div className="mx-auto my-2 flex w-full max-w-[600px] gap-4 bg-destructive/10 p-4 text-start text-destructive">
             <AlertTriangleIcon className="shrink-0" />{" "}
-            <p>
+            <p className="max-w-full text-wrap wrap-anywhere">
               {error.message.replace(/try again/gi, "").trim() ||
                 "An error occured while loading the page"}
               .

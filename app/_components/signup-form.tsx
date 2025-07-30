@@ -6,12 +6,11 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { LoaderCircleIcon, LoaderIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { dismissToast, showErrorToast, showSuccessToast } from "@/lib/toast";
 import { onboardFirmSchema } from "@/schemas/connect";
-import { useIPData } from "@/hooks/use-ip-data";
 import { Connect } from "@/services/connect";
 import {
   Form,
@@ -44,7 +43,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { NumberInput } from "@/components/ui/number-input";
+import { useStatesLookup } from "@/hooks/lookups/use-states-lookup";
+import { useCountriesLookup } from "@/hooks/lookups/use-countries-lookup";
+import { useCitiesLookup } from "@/hooks/lookups/use-cities-lookup";
+import { usePracticeAreasLookup } from "@/hooks/lookups/use-practice-areas-lookup";
+import { useFirmSizesLookup } from "@/hooks/lookups/use-firm-sizes-lookup";
+import { MultiSelectField } from "@/components/ui/combobox/multiselect-field";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -71,54 +75,14 @@ export function SignUpForm() {
   const [acceptTermsError, setAcceptTermsError] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
 
-  const { ipCountryCode } = useIPData();
-  const { data: countriesData, isLoading: isLoadingCountries } = useSuspenseQuery({
-    queryKey: ["lookups", "countries"],
-    queryFn: Connect.lookups.getCountries,
-    select: (data) => data?.payload,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: Infinity,
-  });
-  const countries = countriesData?.map((c) => c.code);
-
-  const { data: states, isLoading: isLoadingStates } = useQuery({
-    queryKey: ["lookups", "states", selectedCountry],
-    queryFn: () => Connect.lookups.getStates(selectedCountry?.code || ipCountryCode),
-    select: (data) => data?.payload,
+  // Lookups
+  const { countries, countryCodes, isLoadingCountries } = useCountriesLookup();
+  const { states, isLoadingStates } = useStatesLookup(selectedCountry?.code, {
     enabled: !!selectedCountry?.code,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: Infinity,
   });
-
-  const { data: cities, isLoading: isLoadingCities } = useQuery({
-    queryKey: ["lookups", "cities", form.watch("address.state")],
-    queryFn: () => Connect.lookups.getCities(form.watch("address.state")),
-    select: (data) => data?.payload,
-    enabled: !!form.watch("address.state"),
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: Infinity,
-  });
-
-  const { data: practiceAreas, isLoading: isLoadingPracticeAreas } = useQuery({
-    queryKey: ["lookups", "practiceAreas"],
-    queryFn: Connect.lookups.getPracticeAreas,
-    select: (data) => data?.payload,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: Infinity,
-  });
-
-  const { data: firmSizes, isLoading: isLoadingFirmSizes } = useQuery({
-    queryKey: ["lookups", "firmSizes"],
-    queryFn: Connect.lookups.getFirmSizes,
-    select: (data) => data?.payload,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: Infinity,
-  });
+  const { cities, isLoadingCities } = useCitiesLookup(form.watch("address.state"));
+  const { practiceAreas, isLoadingPracticeAreas } = usePracticeAreasLookup();
+  const { firmSizes, isLoadingFirmSizes } = useFirmSizesLookup();
 
   const { mutate: onboardFirmMutation, isPending: isOnboardingFirm } = useMutation({
     mutationKey: ["onboarding", "create-account"],
@@ -157,7 +121,7 @@ export function SignUpForm() {
   });
 
   const handleCountrySelect = (country: CountryCode) => {
-    const currentCountry = countriesData?.find((c) => c.code === country);
+    const currentCountry = countries?.find((c) => c.code === country);
     setSelectedCountry(currentCountry || null);
     form.setValue("dialCode", currentCountry?.dialCode || "");
   };
@@ -246,7 +210,7 @@ export function SignUpForm() {
                       key={String(isLoadingCountries)}
                       className={fieldState.error && "border-destructive"}
                       loadingCountries={isLoadingCountries}
-                      countries={countries}
+                      countries={countryCodes}
                       placeholder="Enter your phone number"
                       {...field}
                       hasError={fieldState.invalid}
@@ -378,56 +342,20 @@ export function SignUpForm() {
           </div>
 
           <div className="grid gap-x-7 gap-y-5 sm:grid-cols-2 sm:items-start">
-            <FormField
-              control={form.control}
+            <MultiSelectField
               name="practiceAreas"
-              render={({ field, fieldState }) => (
-                <FormItem className="flex-1">
-                  <FormLabel aria-required>Practice Areas</FormLabel>
-                  <Combobox type="multiple" value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <ComboboxTagsInput
-                        placeholder={
-                          isLoadingPracticeAreas ? "Loading..." : "Search practice areas"
-                        }
-                        disabled={isOnboardingFirm}
-                        error={fieldState.invalid}
-                        autoComplete="none"
-                      >
-                        {field.value?.length > 0 && practiceAreas?.length && (
-                          <>
-                            {field.value?.map((value) => (
-                              <ComboboxTag key={value} value={value}>
-                                {
-                                  practiceAreas?.find((pa) => String(pa.id) === String(value))
-                                    ?.name
-                                }
-                              </ComboboxTag>
-                            ))}
-                          </>
-                        )}
-                      </ComboboxTagsInput>
-                    </FormControl>
-                    <ComboboxContent>
-                      <ComboboxGroup>
-                        {isLoadingPracticeAreas ? (
-                          <ComboboxLoading />
-                        ) : (
-                          <>
-                            <ComboboxEmpty>No results.</ComboboxEmpty>
-                            {practiceAreas?.map((practiceArea) => (
-                              <ComboboxItem key={practiceArea.id} value={practiceArea.id}>
-                                {practiceArea.name}
-                              </ComboboxItem>
-                            ))}
-                          </>
-                        )}
-                      </ComboboxGroup>
-                    </ComboboxContent>
-                  </Combobox>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Practice Areas"
+              placeholder="Select practice areas"
+              options={
+                practiceAreas?.map((pa) => ({
+                  label: pa.name,
+                  value: String(pa.id),
+                })) || []
+              }
+              isLoading={isLoadingPracticeAreas}
+              emptyText="No results."
+              transformOnChange={(selectedValues) => selectedValues.map((v) => v)}
+              required
             />
 
             <FormField

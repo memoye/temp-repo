@@ -12,5 +12,9 @@ class ClientsService {
       params,
     });
   }
+
+  async create(data: Client) {
+    return api.post<Client & { id: string; name: string }>("/", data, { ...config });
+  }
 }
 export const Clients = new ClientsService();

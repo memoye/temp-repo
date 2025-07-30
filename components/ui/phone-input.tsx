@@ -74,7 +74,7 @@ export function PhoneInput({
 
 const InputComponent = ({ className, ...props }: React.ComponentProps<"input">) => (
   <Input
-    className={cn("rounded-s-none rounded-e-md", className)}
+    className={cn("rounded-s-none rounded-e-md text-sm", className)}
     {...props}
     inputMode="tel"
     type="tel"

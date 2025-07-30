@@ -1,9 +1,9 @@
-import { makeExternalRequest } from "@/lib/api";
+import { customFetch } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import type { IPLookupResponse } from "@/types/common";
 
 export async function getIPLookup() {
-  const response = await makeExternalRequest<IPLookupResponse>("https://ipapi.co/json", {
+  const response = await customFetch<IPLookupResponse>("https://ipapi.co/json", {
     method: "GET",
   });
   return response;

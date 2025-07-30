@@ -44,6 +44,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-editor-fg: var(--editor-fg);
 }
 
 :root {
@@ -82,6 +83,7 @@
   --sidebar-accent-foreground: oklch(0.27 0.084 253.67);
   --sidebar-border: oklch(0.93 0.0058 264.53);
   --sidebar-ring: oklch(0.6232 0.1879 259.8);
+  --editor-fg: #000000;
 }
 
 .dark {
@@ -114,6 +116,7 @@
   --sidebar-accent-foreground: oklch(0.9676 0.0013 286.38);
   --sidebar-border: oklch(0.2741 0.0055 286.03);
   --sidebar-ring: oklch(0.6232 0.1879 259.8);
+  --editor-fg: #ffffff;
 }
 
 @layer base {

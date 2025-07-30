@@ -62,6 +62,7 @@ export function FontColorToolbarPlugin({ className }: { className?: string }) {
       onChange={onFontColorSelect}
       title="text color"
       className={className}
+      defaultColor={"var(--color-editor-fg)"}
     />
   );
 }

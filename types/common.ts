@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Country as CountryCode } from "react-phone-number-input";
 import type { ValueUnion } from "./utils";
-import type { CustomCaseFieldTypes } from "@/lib/enum-values";
+import type { CaseCustomFieldTypes } from "@/lib/enum-values";
 import type { Control } from "react-hook-form";
 
 export type Service =
@@ -104,7 +104,7 @@ export interface IPaginatedRequestParams {
 
 export interface ICustomFieldLookupItem extends ILookupItem {
   description: string;
-  fieldType: ValueUnion<typeof CustomCaseFieldTypes>;
+  fieldType: ValueUnion<typeof CaseCustomFieldTypes>;
   options: Array<ILookupItem & { description: string }>;
 }
 

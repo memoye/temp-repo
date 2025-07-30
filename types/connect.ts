@@ -83,3 +83,4 @@ export interface Firm {
   practiceAreas: LookupItem[];
   firmSize: LookupItem;
 }
+

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface FormModalProps {
   children?: React.ReactNode;
@@ -37,5 +37,13 @@ export function FormModal({
         {renderForm({ onOpenChange: props.onOpenChange })}
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function RouteFormModal({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+
+  return (
+    <FormModal defaultOpen onOpenChange={() => router.back()} renderForm={() => children} />
   );
 }

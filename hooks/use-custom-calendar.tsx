@@ -14,10 +14,9 @@ import {
 } from "date-fns";
 import { Components, EventProps, Views } from "react-big-calendar";
 // import { Event as IEvent } from "@/types/schedules";
-import {
-  AppointmentEvent,
-  BlockoutEvent,
-} from "@/app/(protected)/(main)/calendar/_components/calendar-components";
+import { BlockoutEvent } from "../app/(main)/calendar/_components/blockout-event";
+import { AppointmentEvent } from "../app/(main)/calendar/_components/appointment-event";
+import { CalendarEvent } from "@/lib/utils";
 
 const today = new Date();
 
@@ -54,7 +53,7 @@ export function useCustomCalendar() {
     xPosition: number;
     yPosition: number;
     selectedTime: string;
-    resourceId: number;
+    // resourceId: number;
   }>();
 
   const onPrevClick = React.useCallback(() => {
@@ -92,19 +91,27 @@ export function useCustomCalendar() {
   }, [view, date]);
 
   const components: Components<any, any> = {
-    event: ({ event }: EventProps<any>) => {
-      const data = event?.data;
+    event: ({ event }: EventProps<CalendarEvent>) => {
+      if (event?.type === "appointment")
+        return (
+          <AppointmentEvent
+            appointment={event}
+            isMonthView={view === Views.MONTH}
+            view={view}
+          />
+        );
 
-      if (data?.type === "appointment")
-        return <AppointmentEvent appointment={data} isMonthView={view === Views.MONTH} />;
-
-      if (data?.type === "blockout") return <BlockoutEvent blockout={data} />;
+      if (event?.type === "blockout") return <BlockoutEvent blockout={event} view={view} />;
 
       return null;
     },
 
     timeSlotWrapper: (props: any) => {
-      const { children, value, resource } = props;
+      const {
+        children,
+        value,
+        // resource
+      } = props;
 
       return (
         <div
@@ -114,7 +121,7 @@ export function useCustomCalendar() {
               xPosition: e.clientX,
               yPosition: e.clientY,
               selectedTime: value,
-              resourceId: resource,
+              // resourceId: 0,
             });
           }}
         >

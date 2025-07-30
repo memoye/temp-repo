@@ -1,4 +1,4 @@
-export const CustomCaseFieldTypes = {
+export const CaseCustomFieldTypes = {
   Text: 1,
   Number: 2,
   Boolean: 3,
@@ -14,11 +14,17 @@ export const CaseStatuses = {
   Closed: 2,
 } as const;
 
-export const PermissionUserTypes = {
+export const CasePermissionUserTypes = {
   SuperAdmin: 1,
   Admin: 2,
   Regular: 3,
 } as const;
+
+// TODO: Replace with actual billing methods
+export const CaseBillingMethods = {
+  Method1: 1,
+  Method2: 2,
+};
 
 export const ClientTypes = {
   Individual: 1,
@@ -72,9 +78,9 @@ export const DaysOfWeek = {
 } as const;
 
 export const EventStatuses = {
-  Status1: 1,
-  Status2: 2,
-  Status3: 3,
+  Tentative: 1,
+  Confirmed: 2,
+  Cancelled: 3,
 } as const;
 
 export const EventProviderTypes = {
@@ -84,7 +90,7 @@ export const EventProviderTypes = {
 } as const;
 
 export const UserStatuses = {
-  ACTIVE: 1,
-  PENDING: 2,
-  BLOCKED: 3,
+  Active: 1,
+  Pending: 2,
+  Blocked: 3,
 } as const;

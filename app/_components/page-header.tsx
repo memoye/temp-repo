@@ -11,11 +11,13 @@ interface BasePageHeaderProps {
 
 interface PageHeaderPropsWithTitle extends BasePageHeaderProps {
   title: React.ReactNode;
+  titleProps?: React.ComponentProps<"h1">;
   children?: never;
 }
 
 interface PageHeaderPropsWithChildren extends BasePageHeaderProps {
   title?: never;
+  titleProps?: never;
   children: React.ReactNode;
 }
 
@@ -28,6 +30,7 @@ export const PageHeader = ({
   pageActions,
   isLoading,
   children,
+  titleProps,
 }: PageHeaderProps) => {
   return (
     <div
@@ -38,7 +41,10 @@ export const PageHeader = ({
     >
       <section className="my-1 flex-1 space-y-2">
         {children || (
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1
+            {...titleProps}
+            className={cn("text-2xl font-bold text-foreground", titleProps?.className)}
+          >
             {isLoading ? <Skeleton className="mb-4 block h-5 w-1/4" /> : title}
           </h1>
         )}

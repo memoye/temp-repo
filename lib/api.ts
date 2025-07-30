@@ -33,6 +33,7 @@ async function getGuestToken(): Promise<string> {
 
     return data.access_token;
   } catch (error) {
+    devLog("Guest token fetch failed:", error);
     console.error("Guest token fetch failed:", error);
     throw error;
   }
@@ -51,6 +52,7 @@ async function getUserToken(): Promise<string | null> {
     const session = await getSession();
     return (session?.access_token as string) || null;
   } catch (error) {
+    devLog("Failed to get user token:", error);
     console.error("Failed to get user token:", error);
     return null;
   }
@@ -81,7 +83,9 @@ export class ApiClient {
     if (requireAuth) {
       const userToken = await getUserToken();
       if (!userToken) {
-        throw new Error("Authentication required but no user token available");
+        if (typeof window === "undefined")
+          throw new Error("Authentication required but no user token available");
+        window.location.href = "/login";
       }
       headers.Authorization = `Bearer ${userToken}`;
     } else {
@@ -158,7 +162,7 @@ export class ApiClient {
 
       return (await response.text()) as unknown as ApiResponse<T>;
     } catch (error) {
-      console.error(`API request failed for ${service}${endpoint}:`, error);
+      devLog(`API request failed for ${service}${endpoint}:`, error);
       throw error;
     }
   }
@@ -258,10 +262,10 @@ export class ApiClient {
 
 export const api = new ApiClient();
 
-export async function makeExternalRequest<T>(
-  url: string,
-  options: RequestInit = {},
-): Promise<T> {
+/**
+ *  Helper for making requests outside the application.
+ */
+export async function customFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const { headers, ...fetchOptions } = options;
 
   try {
@@ -280,7 +284,11 @@ export async function makeExternalRequest<T>(
         errorData = isJson ? await response.json() : null;
       } catch (e) {
         // Failed to parse error response
-        // console.log(`Request to ${url} failed: ${response.status} ${response.statusText}`);
+        devLog(`Request to ${url} failed: ${response.status} ${response.statusText}`, e);
+        console.error(
+          `Request to ${url} failed: ${response.status} ${response.statusText}`,
+          e,
+        );
         errorData = {
           message: `Request to ${url} failed: ${response.status} ${response.statusText}`,
           code: 1,
@@ -315,6 +323,7 @@ export async function makeExternalRequest<T>(
 
     return (await response.text()) as unknown as T;
   } catch (error) {
+    devLog(`Request to ${url} failed`, error);
     console.error(`Request to ${url} failed`, error);
     throw error;
   }

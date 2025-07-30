@@ -3,6 +3,8 @@ import { CaseStatuses } from "./enum-values";
 import { customAlphabet } from "nanoid";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { Event } from "@/types/schedules";
+import { addMinutes } from "date-fns";
 
 /**
  * className helper
@@ -147,7 +149,7 @@ export function generateId(
  */
 export function devLog(...args: any) {
   if (process.env.NODE_ENV === "development") {
-    console.dir("DevLog: ", ...args, "⚠️⚠️This is only logged in development mode⚠️⚠️");
+    console.dir("DevLog: (⚠️⚠️This is only logged in development mode⚠️⚠️)", ...args);
   }
 }
 
@@ -178,4 +180,27 @@ export function flattenToSearchParams(
 
   recurse(obj, prefix);
   return params.toString();
+}
+
+export type CalendarEvent = {
+  title: Event["title"];
+  start: Date;
+  end: Date;
+  data: Event;
+  type: "appointment" | "blockout";
+  allDay: boolean;
+};
+
+export function transformCalendarEvent(event: Event) {
+  const start = new Date(event.scheduledAt);
+  const end = addMinutes(new Date(event.scheduledAt), event.durationMinutes);
+
+  return {
+    title: event.title,
+    start,
+    end,
+    data: event,
+    type: "appointment",
+    allDay: false,
+  };
 }

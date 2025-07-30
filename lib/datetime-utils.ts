@@ -67,3 +67,11 @@ export const formatTime = (secs: number) => {
   const remainingSeconds = secs % 60;
   return `${minutes.toString().padStart(2, "0")}:${remainingSeconds.toString().padStart(2, "0")} ${Math.abs(remainingSeconds) === 1 ? "secs" : "sec"}`;
 };
+
+export function to12HourFormat(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  const hours12 = hours % 12 || 12;
+  const minutesStr = minutes.toString().padStart(2, "0");
+  return `${hours12}:${minutesStr} ${period}`;
+}

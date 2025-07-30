@@ -1,0 +1,38 @@
+import { PageHeader } from "@/app/_components/page-header";
+import { PageWrapper } from "@/app/_components/page-wrapper";
+import { Button } from "@/components/ui/button";
+import { PlusIcon } from "lucide-react";
+import Link from "next/link";
+
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ perPage: string; page: string; title: string }>;
+}) {
+  const search = await searchParams;
+  // const initialData = await CasesManager.getAll({
+  //   Page: Number(search.page ?? 1),
+  //   PageSize: Number(search.perPage ?? 20),
+  //   Keyword: search.title ?? "",
+  // });
+
+  return (
+    <PageWrapper className="space-y-6 py-4">
+      <PageHeader
+        title="User"
+        description="Manage and track all cases"
+        pageActions={
+          <Button type="button" asChild>
+            <Link href="/cases/new">
+              <PlusIcon /> Invite User
+            </Link>
+          </Button>
+        }
+      />
+
+      {/* <QuickCasesStats /> */}
+
+      {/* <CasesTable initialData={initialData} /> */}
+    </PageWrapper>
+  );
+}

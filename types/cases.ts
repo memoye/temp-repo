@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { caseFormSchema, caseNoteSchema } from "@/schemas/cases-schema";
-import { CaseStatuses, CustomCaseFieldTypes } from "@/lib/enum-values";
+import { caseFormSchema, caseNoteSchema, contactSchema } from "@/schemas/cases-schema";
+import { CaseStatuses, CaseCustomFieldTypes, CaseBillingMethods } from "@/lib/enum-values";
 import type { ILookupItem, LookupItem } from "./common";
 import type { ValueUnion } from "./utils";
 
@@ -18,9 +18,15 @@ export type CaseLookups = Record<
   LookupItem[]
 >;
 
+export type CaseCustomFieldType = ValueUnion<typeof CaseCustomFieldTypes>;
+
+export type CaseStatus = ValueUnion<typeof CaseStatuses>;
+
+export type CaseBillingMethod = ValueUnion<typeof CaseBillingMethods>;
+
 export interface CustomCaseFieldLookupItem extends ILookupItem {
   description: string;
-  fieldType: ValueUnion<typeof CustomCaseFieldTypes>;
+  fieldType: CaseCustomFieldType;
   options: Array<ILookupItem & { description: string }>;
 }
 
@@ -45,7 +51,7 @@ export interface CaseItem {
   state: LookupItem;
   permission: number;
   openDate: string;
-  status: ValueUnion<typeof CaseStatuses>;
+  status: CaseStatus;
 }
 
 export interface CaseNote {
@@ -102,7 +108,7 @@ export interface Case {
   };
   permission: number;
   openDate: string;
-  status: ValueUnion<typeof CaseStatuses>;
+  status: CaseStatus;
   documentFolder: {
     name: string;
     category: string;
@@ -110,3 +116,5 @@ export interface Case {
     categoryId: number;
   };
 }
+
+export type CaseContact = z.infer<typeof contactSchema>;

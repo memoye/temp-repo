@@ -1,4 +1,4 @@
-import { EventReminderTypes, RecurringRuleTypes, TimeUnits } from "./enum-values";
+import { ClientTypes, EventReminderTypes, RecurringRuleTypes, TimeUnits } from "./enum-values";
 
 export const recurringRuleTypeOptions = [
   {
@@ -32,7 +32,7 @@ export const daysOfWeekOptions = [
 export const reminderTypeOptions = [
   { value: EventReminderTypes.Email, label: "Email Notification" },
   { value: EventReminderTypes.InApp, label: "In-App Notification" },
-  { value: EventReminderTypes.Both, label: "Both Email and In-App" },
+  { value: EventReminderTypes.Both, label: "Both Email and In-App Notifications" },
 ];
 
 export const timeUnitOptions = [
@@ -40,4 +40,15 @@ export const timeUnitOptions = [
   { value: TimeUnits.Hours, label: "Hours" },
   { value: TimeUnits.Days, label: "Days" },
   // { value: TimeUnits., label: "Weeks" },
+];
+
+export const clientTypeOptions = [
+  {
+    value: ClientTypes.Individual,
+    label: "Individual",
+  },
+  {
+    value: ClientTypes.Organization,
+    label: "Organization",
+  },
 ];

@@ -1,8 +1,17 @@
 import type { FormStep } from "@/types/common";
-import { generalInfoSchema, relatedContactsSchema } from "@/schemas/cases-schema";
+import {
+  billingPreferencesSchema,
+  customFieldsSchema,
+  generalInfoSchema,
+  permissionsSchema,
+  relatedContactsSchema,
+} from "@/schemas/cases-schema";
 
-import { GeneralInfoStep } from "@/app/(protected)/(main)/cases/_components/case-form/general-info-step";
-import { RelatedContactsStep } from "@/app/(protected)/(main)/cases/_components/case-form/related-contacts-step";
+import { GeneralInfoStep } from "@/app/(main)/cases/_components/case-form/general-info-step";
+import { RelatedContactsStep } from "@/app/(main)/cases/_components/case-form/related-contacts-step";
+import { PermissionsStep } from "@/app/(main)/cases/_components/case-form/permissions-step";
+import { CustomFieldsStep } from "@/app/(main)/cases/_components/case-form/custom-fields-step";
+import { BillingPreferencesStep } from "@/app/(main)/cases/_components/case-form/billing-preferences-step";
 
 export const newCaseSteps: FormStep[] = [
   {
@@ -19,6 +28,28 @@ export const newCaseSteps: FormStep[] = [
     schema: relatedContactsSchema as any, // TODO: fix schema
     component: RelatedContactsStep,
   },
+  {
+    id: "permissions",
+    label: "Permissions",
+    description: "Manage permissions for this case",
+    schema: permissionsSchema,
+    component: PermissionsStep,
+  },
+  {
+    id: "customFields",
+    label: "Custom Fields",
+    description: "Manage custom information for this case.",
+    schema: customFieldsSchema,
+    component: CustomFieldsStep,
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    description: "Manage billing preferences for this case.",
+    schema: billingPreferencesSchema,
+    component: BillingPreferencesStep,
+  },
+
   // {
   //   id: "permissions",
   //   label: "Permissions",

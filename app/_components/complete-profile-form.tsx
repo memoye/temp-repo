@@ -3,16 +3,12 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { cn, dismissToast, showErrorToast, showSuccessToast } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { dismissToast, showErrorToast, showSuccessToast } from "@/lib/toast";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { z } from "zod";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { LoaderCircleIcon } from "lucide-react";
-import type { CountryCode, ICountry } from "@/lib/types";
-import { CompleteUserInvitationSchema } from "@/lib/schemas/auth";
-import { completeUserInvitation, getCountries } from "@/services/connect";
-import { PasswordRequirements } from "../(withLogo)/create-password/components/password-requirements";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -25,17 +21,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { PasswordRequirements } from "../(auth)/onboarding/_components/password-requirements";
+import { Connect } from "@/services/connect";
+import type { OnboardInvitedUserValues } from "@/types/connect";
+import type { Country, CountryCode } from "@/types/common";
 
 export const CompleteProfileForm = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [acceptTermsError, setAcceptTermsError] = useState("");
-  const [, setSelectedCountry] = useState<ICountry | null>(null); // selectedCountry
+  const [acceptTermsError, setAcceptTermsError] = useState<string | null>(null);
+  const [, setSelectedCountry] = useState<Country | null>(null); // selectedCountry
 
   const searchParams = useSearchParams();
   const code = searchParams.get("code") || "";
   const isGenerateInviteLink = searchParams.get("isGenerateLink") === "True";
 
-  const form = useForm<z.infer<typeof CompleteUserInvitationSchema>>({
+  const form = useForm<OnboardInvitedUserValues>({
     values: {
       firstName: "",
       surName: "",
@@ -49,9 +49,9 @@ export const CompleteProfileForm = () => {
     },
   });
 
-  const { data: countriesData, isLoading: isLoadingCountries } = useQuery({
+  const { data: countriesData, isLoading: isLoadingCountries } = useSuspenseQuery({
     queryKey: ["lookups", "countries"],
-    queryFn: getCountries,
+    queryFn: Connect.lookups.getCountries,
     select: (data) => data?.payload,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -62,7 +62,7 @@ export const CompleteProfileForm = () => {
   const { mutate: completeUserInvitationMutation, isPending: isCompletingUserInvitation } =
     useMutation({
       mutationKey: ["onboarding", "complete-profile"],
-      mutationFn: completeUserInvitation,
+      mutationFn: Connect.onboardInvitedUser,
       onError: (error) => {
         showErrorToast(error?.message || "An error occured. Please try again", {
           closeButton: true,
@@ -92,7 +92,7 @@ export const CompleteProfileForm = () => {
       },
     });
 
-  function onSubmit(values: z.infer<typeof CompleteUserInvitationSchema>) {
+  function onSubmit(values: OnboardInvitedUserValues) {
     // eslint-disable @typescript-eslint/no-unused-vars
     const { email, ...rest } = values;
 
@@ -100,10 +100,10 @@ export const CompleteProfileForm = () => {
       ...rest,
       phoneNumber: values.phoneNumber.replace(values?.dialCode, ""),
       ...(values.isGenerateInviteLink && { email }), // Only include email if isGenerateInviteLink is true
-      confirmPassword: undefined,
+      confirmPassword: "",
     };
 
-    setAcceptTermsError("");
+    setAcceptTermsError(null);
 
     if (!acceptedTerms) {
       setAcceptTermsError("Check the box to accept terms");
@@ -134,15 +134,11 @@ export const CompleteProfileForm = () => {
             <FormField
               control={form.control}
               name="firstName"
-              render={({ field, fieldState }) => (
+              render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>First Name</FormLabel>
+                  <FormLabel aria-required>First Name</FormLabel>
                   <FormControl>
-                    <Input
-                      className={cn(fieldState.error && "border-destructive")}
-                      {...field}
-                      placeholder="Enter your first name"
-                    />
+                    <Input {...field} placeholder="Enter your first name" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -152,15 +148,11 @@ export const CompleteProfileForm = () => {
             <FormField
               control={form.control}
               name="surName"
-              render={({ field, fieldState }) => (
+              render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>Surname</FormLabel>
+                  <FormLabel aria-required>Surname</FormLabel>
                   <FormControl>
-                    <Input
-                      className={cn(fieldState.error && "border-destructive")}
-                      {...field}
-                      placeholder="Enter your surname"
-                    />
+                    <Input {...field} placeholder="Enter your surname" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,7 +170,7 @@ export const CompleteProfileForm = () => {
               name="phoneNumber"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel required>Phone Number</FormLabel>
+                  <FormLabel aria-required>Phone Number</FormLabel>
                   <FormControl>
                     <PhoneInput
                       key={String(isLoadingCountries)}
@@ -187,6 +179,7 @@ export const CompleteProfileForm = () => {
                       countries={countries}
                       placeholder="Enter your phone number"
                       {...field}
+                      hasError={fieldState.invalid}
                       onCountryChange={(country) => handleCountrySelect(country!)}
                     />
                   </FormControl>
@@ -200,7 +193,7 @@ export const CompleteProfileForm = () => {
                 name="email"
                 render={({ field, fieldState }) => (
                   <FormItem>
-                    <FormLabel required>Email</FormLabel>
+                    <FormLabel aria-required>Email</FormLabel>
                     <FormControl>
                       <Input
                         className={cn(fieldState.error && "border-destructive")}
@@ -221,7 +214,7 @@ export const CompleteProfileForm = () => {
               name="password"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel required>Password</FormLabel>
+                  <FormLabel aria-required>Password</FormLabel>
                   <FormControl>
                     <Input
                       className={cn(fieldState.error && "border-destructive")}
@@ -240,7 +233,7 @@ export const CompleteProfileForm = () => {
               name="confirmPassword"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <FormLabel required>Confirm Password</FormLabel>
+                  <FormLabel aria-required>Confirm Password</FormLabel>
                   <FormControl>
                     <Input
                       className={cn(fieldState.error && "border-destructive")}
@@ -257,7 +250,7 @@ export const CompleteProfileForm = () => {
 
         <PasswordRequirements password={form.watch("password")} />
 
-        <div className="!mb-14 !mt-12 space-y-2">
+        <div className="!mt-12 !mb-14 space-y-2">
           <div className="flex items-start space-x-2 sm:items-center">
             <Checkbox
               id="terms"
@@ -266,7 +259,7 @@ export const CompleteProfileForm = () => {
             />
             <label
               htmlFor="terms"
-              className="text-pretty text-sm font-medium leading-snug text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70 md:leading-none"
+              className="text-sm leading-snug font-medium text-pretty text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70 md:leading-none"
             >
               I agree to Chronica&trade;{" "}
               <Link className="text-primary underline" href="#">

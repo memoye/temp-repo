@@ -39,7 +39,7 @@ export function MaxLengthPlugin({ maxLength }: { maxLength: number }): null {
         }
       }
       if (prevTextContentSize === textContentSize) {
-        console.log("Limit reached");
+        console.log("Text Limit reached");
       }
     });
   }, [editor, maxLength]);

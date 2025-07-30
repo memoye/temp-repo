@@ -16,8 +16,8 @@ export function AutoBlockPlugin() {
   useEffect(() => {
     return editor.registerCommand(
       KEY_SPACE_COMMAND,
-      (payload: KeyboardEvent) => {
-        devLog(payload);
+      (_payload: KeyboardEvent) => {
+        // devLog(payload);
         const selection = $getSelection();
 
         if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
@@ -78,7 +78,9 @@ export function AutoBlockPlugin() {
         // Optional: Add more patterns
         // Check for heading patterns: "# ", "## ", etc.
         const headingMatch = textContent.match(/^(#{1,6})$/);
+
         if (headingMatch) {
+          // const level = headingMatch[1].length as 1 | 2 | 3 | 4 | 5 | 6;
           const level = headingMatch[1].length as 1 | 2 | 3 | 4 | 5 | 6;
 
           editor.update(() => {
@@ -93,7 +95,9 @@ export function AutoBlockPlugin() {
             selection.removeText();
 
             // Create heading node
-            const headingNode = $createHeadingNode(`h${level}`);
+            const headingNode = $createHeadingNode(
+              `h${(level >= 4 ? 4 : level + 1) as 1 | 2 | 3 | 4 | 5 | 6}`, // Limit to h2 - h4
+            );
             topLevelElement.replace(headingNode);
             headingNode.select();
           });
