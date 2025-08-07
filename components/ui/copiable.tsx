@@ -15,7 +15,9 @@ export const Copiable = ({
 }) => {
   const [isCopied, setIsCopied] = useState(false);
 
-  const handleCopy = () => {
+  const handleCopy = (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    event.stopPropagation();
+
     navigator.clipboard.writeText(String(copyText)).then(() => {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000); // Reset after 2 seconds
@@ -29,7 +31,7 @@ export const Copiable = ({
       <button
         onClick={handleCopy}
         className={cn(
-          "relative ml-0.5 shrink-0 rounded-md p-1 transition-opacity",
+          "relative ml-0.5 shrink-0 rounded-xs p-1 transition-opacity focus-visible:lg:opacity-100",
           isCopied ? "opacity-100" : "group-hover/copiable:opacity-100 lg:opacity-0",
         )}
         aria-label="Copy"

@@ -144,3 +144,19 @@
     @apply flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-nowrap;
   }
 }
+
+[data-exclude-click="true"] {
+  pointer-events: auto; /* Allow clicks on excluded columns */
+}
+
+tr[role="row"] {
+  position: relative;
+}
+
+tr[role="row"] > * {
+  pointer-events: none; /* Make all cells non-clickable by default */
+}
+
+tr[role="row"] [data-exclude-click="true"] {
+  pointer-events: auto; /* Allow clicks on excluded columns */
+}

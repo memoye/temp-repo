@@ -20,13 +20,14 @@ import { getCasesColumns } from "./cases-table-columns";
 import { CasesManager } from "@/services/case-manager";
 import type { ApiResponse } from "@/types/common";
 import type { CaseItem } from "@/types/cases";
+import { useRouter } from "next/navigation";
 
 interface CasesTableProps {
   initialData?: ApiResponse<CaseItem[]>;
 }
 const now = Date.now() - 5 * 60 * 1000;
 export default function CasesTable({ initialData }: CasesTableProps) {
-  // const router = useRouter();
+  const router = useRouter();
 
   const [Page] = useQueryState("page", parseAsInteger.withDefault(1));
   const [PageSize] = useQueryState("perPage", parseAsInteger.withDefault(20));
@@ -114,10 +115,6 @@ export default function CasesTable({ initialData }: CasesTableProps) {
         : Math.ceil(casesData.totalCount / PageSize),
   });
 
-  // function handleCreateCase() {
-  //   router.push("/cases/new");
-  // }
-
   return (
     <DataTable
       table={table}
@@ -128,6 +125,9 @@ export default function CasesTable({ initialData }: CasesTableProps) {
         </DataTableActionBar>
       }
       className={cn(casesIsFetching && "opacity-75")}
+      onRowClick={(data) => {
+        router.push(`/cases/${data.id}`);
+      }}
     >
       <Card className="shadow-none">
         <CardHeader>

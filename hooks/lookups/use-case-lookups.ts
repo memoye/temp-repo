@@ -1,15 +1,24 @@
 import { CasesManager } from "@/services/case-manager";
-import { Connect } from "@/services/connect";
 import { LookupItem } from "@/types/common";
 import { useQuery } from "@tanstack/react-query";
 
 export function useCaseLookups() {
-  return useQuery({
+  const {
+    data: caseLookupsData,
+    isLoading: isLoadingCaseLookups,
+    ...q
+  } = useQuery({
     queryKey: ["lookups", "case-options"],
     queryFn: CasesManager.lookups.getStatuses,
     staleTime: Infinity,
     select: (data) => data.payload,
   });
+
+  return {
+    caseLookupsData,
+    isLoadingCaseLookups,
+    ...q,
+  };
 }
 
 export function useCaseCourts(stateId?: LookupItem["id"]) {

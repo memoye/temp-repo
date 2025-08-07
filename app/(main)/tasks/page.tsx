@@ -6,6 +6,7 @@ import Link from "next/link";
 import CasesTable from "../cases/_components/cases-table";
 import { CasesManager } from "@/services/case-manager";
 import { QuickTasksStats } from "./_components/quick-tasks-stats";
+import { TasksBoard } from "./_components/boards";
 
 export default async function TasksPage({
   searchParams,
@@ -38,9 +39,11 @@ export default async function TasksPage({
 
       <QuickTasksStats />
 
-      <CasesTable
+      {/* <CasesTable
       //  initialData={initialData}
-      />
+      /> */}
+
+      {/* <TasksBoard /> */}
     </PageWrapper>
   );
 }

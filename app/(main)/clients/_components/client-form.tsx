@@ -40,13 +40,13 @@ import {
   ComboboxLoading,
 } from "@/components/ui/combobox";
 import { Building2Icon, UserIcon } from "lucide-react";
-import { BasicEditor } from "@/components/editor/basic";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 import { Clients } from "@/services/clients-manager";
 // import Link from "next/link";
 import { Textarea } from "@/components/ui/textarea";
 import { useQueryState } from "nuqs";
+import { RegularEditor } from "@/components/editor/regular/regular-editor";
 
 interface ClientFormProps {
   clientToCreate?: string;
@@ -66,7 +66,7 @@ export function ClientForm({
   const [clientName] = useQueryState("clientName", {
     defaultValue: clientToCreate || "",
   });
-  console.log({ clientName });
+  // console.log({ clientName });
   const _clientToCreate = clientName?.split(" ");
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -576,7 +576,7 @@ export function ClientForm({
         <FormItem>
           <FormLabel>Note</FormLabel>
           <FormControl>
-            <BasicEditor onHTMLChange={(html) => console.log({ html })} />
+            <RegularEditor />
           </FormControl>
           <FormMessage />
         </FormItem>

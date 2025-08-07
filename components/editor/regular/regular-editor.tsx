@@ -1,7 +1,7 @@
 "use client";
 
-import { editorTheme } from "@/components/ui/editor/themes/editor-theme";
-import { nodes } from "./nodes";
+import { editorTheme } from "@/components/editor/themes/editor-theme";
+import { nodes } from "../nodes";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { Plugins } from "./plugins";
 import { cn } from "@/lib/utils";

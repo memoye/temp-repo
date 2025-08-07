@@ -1,10 +1,12 @@
 import { ValueUnion } from "@/types/utils";
-import { CaseStatuses } from "./enum-values";
+import { CaseStatuses, TaskPriorities, TaskStatuses } from "./enum-values";
 import { customAlphabet } from "nanoid";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { Event } from "@/types/schedules";
 import { addMinutes } from "date-fns";
+import { showWarningToast } from "./toast";
+import { Task, TaskPriority, TaskStatus } from "@/types/tasks";
 
 /**
  * className helper
@@ -43,8 +45,14 @@ export const formatCurrency = (
   }).format(amount);
 };
 
-export const getInitials = (user?: { given_name?: string; family_name?: string }) =>
-  `${user?.given_name?.[0] ?? ""}${user?.family_name?.[0] ?? ""}`;
+export const getInitials = (user?: { given_name?: string; family_name?: string } | string) =>
+  typeof user === "string"
+    ? user
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+    : `${user?.given_name?.[0] ?? ""}${user?.family_name?.[0] ?? ""}`;
 
 export const noop = () => {};
 
@@ -203,4 +211,90 @@ export function transformCalendarEvent(event: Event) {
     type: "appointment",
     allDay: false,
   };
+}
+
+export function validateFolderName(input: string) {
+  // Check if input is empty or undefined
+  if (!input || input.trim() === "") {
+    return "";
+  }
+
+  // Trim leading and trailing whitespace
+  // const trimmedName = input.trim();
+
+  // Replace spaces with underscores
+
+  // Additional validation rules
+  const validationRules = [
+    {
+      test: input.length > 0,
+      error: "Folder name must contain valid characters",
+    },
+    {
+      test: input.length <= 255,
+      error: "Folder name cannot exceed 255 characters",
+    },
+    {
+      test: !/^[.-]/.test(input),
+      error: "Folder name cannot start with a period or hyphen",
+    },
+    {
+      test: !/[.-]$/.test(input),
+      error: "Folder name cannot end with a period or hyphen",
+    },
+  ];
+
+  // Check validation rules
+  const failedRule = validationRules.find((rule) => !rule.test);
+
+  if (failedRule) showWarningToast(failedRule?.error);
+
+  const sanitizedName = input
+    .replace(/\s+/g, "_") // Replace one or more spaces with a single underscore
+    .replace(/[^a-zA-Z0-9_-]/g, ""); // Remove any characters that aren't alphanumeric, underscore, or hyphen
+
+  return sanitizedName;
+}
+
+export function groupTasksByStatus(tasks?: Task[]) {
+  if (!tasks) return {};
+
+  const defaultGroup = {
+    [TaskStatuses.Completed]: [],
+    [TaskStatuses.InProgress]: [],
+    [TaskStatuses.NotStarted]: [],
+    [TaskStatuses.Todo]: [],
+  };
+
+  const groupedTasks = tasks.reduce(
+    (acc, task) => {
+      const status = task.status;
+      if (!acc[status]) {
+        acc[status] = [];
+      }
+      acc[status].push(task);
+      return acc;
+    },
+    {} as Record<string, Task[]>,
+  );
+
+  return {
+    ...defaultGroup,
+    ...groupedTasks,
+  };
+}
+
+export function getTaskStatusLabel(status: TaskStatus) {
+  switch (status) {
+    case TaskStatuses.Completed:
+      return "Completed";
+    case TaskStatuses.InProgress:
+      return "In Progress";
+    case TaskStatuses.NotStarted:
+      return "Not Started";
+    case TaskStatuses.Todo:
+      return "Todo";
+    default:
+      return "Unknown";
+  }
 }

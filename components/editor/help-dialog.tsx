@@ -112,11 +112,6 @@ const helpSections = [
           title="Inline Code"
           description="Format text as code with monospace font and background."
         />
-        <HelpItem
-          icon={<Eraser className="h-5 w-5" />}
-          title="Clear Formatting"
-          description="Remove all formatting from selected text, returning to plain style."
-        />
       </>
     ),
   },
@@ -220,7 +215,12 @@ const helpSections = [
           description="Restore a previously undone action."
           shortcut="Ctrl/Cmd + Y"
         />
-        <div className="mt-6 space-y-4 rounded-xl bg-gradient-to-br from-primary/5 to-primary/10 p-6">
+        <HelpItem
+          icon={<Eraser className="h-5 w-5" />}
+          title="Clear Formatting"
+          description="Remove all formatting from selected text, returning to plain style."
+        />
+        {/* <div className="mt-6 space-y-4 rounded-xl bg-gradient-to-br from-primary/5 to-primary/10 p-6">
           <div>
             <h4 className="mb-2 text-base font-semibold text-foreground">Character Limit</h4>
             <p className="text-sm text-muted-foreground">
@@ -235,7 +235,7 @@ const helpSections = [
               prop.
             </p>
           </div>
-        </div>
+        </div> */}
       </>
     ),
   },

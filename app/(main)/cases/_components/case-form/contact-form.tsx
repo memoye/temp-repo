@@ -25,13 +25,6 @@ import { ContactSelector } from "./contact-selector";
 import type { CaseFormValues } from "@/types/cases";
 import { useFormContext } from "react-hook-form";
 
-const dialCodes = [
-  { code: "+1", country: "USA" },
-  { code: "+44", country: "UK" },
-  { code: "+91", country: "India" },
-  // Add more dial codes as needed
-];
-
 const relationshipOptions = [
   "Client",
   "Partner",
@@ -195,7 +188,7 @@ export function ContactForm({
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {/* <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <FormField
                   control={control}
                   name={`${fieldName}.${index}.dialCode` as any}
@@ -234,7 +227,7 @@ export function ContactForm({
                     </FormItem>
                   )}
                 />
-              </div>
+              </div> */}
             </div>
           </TabsContent>
         </Tabs>

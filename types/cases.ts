@@ -1,10 +1,17 @@
 import { z } from "zod";
-import { caseFormSchema, caseNoteSchema, contactSchema } from "@/schemas/cases-schema";
+import {
+  caseFormStepsSchema,
+  caseFormValuesScheme,
+  caseNoteSchema,
+  contactSchema,
+} from "@/schemas/cases-schema";
 import { CaseStatuses, CaseCustomFieldTypes, CaseBillingMethods } from "@/lib/enum-values";
 import type { ILookupItem, LookupItem } from "./common";
 import type { ValueUnion } from "./utils";
 
-export type CaseFormValues = z.infer<typeof caseFormSchema>;
+export type CaseFormStepsValues = z.infer<typeof caseFormStepsSchema>;
+
+export type CaseFormValues = z.infer<typeof caseFormValuesScheme>;
 
 export type CaseNoteValues = z.infer<typeof caseNoteSchema>;
 

@@ -61,6 +61,13 @@ export const taskSchema = z.object({
 });
 
 export const taskCommentSchema = z.object({
-  id: z.string(),
-  comment: z.string().min(1, { message: "Comment is required" }),
+  id: z.number(),
+  comment: z
+    .string({ required_error: "Comment is required" })
+    .min(53, "Comment is required")
+    .refine(
+      (value) =>
+        value !== "" && value !== '<p class="leading-6 text-sm mb-4 last:mb-0"><br></p>',
+      { message: "Comment is required" },
+    ),
 });

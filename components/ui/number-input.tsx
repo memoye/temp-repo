@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { ComponentProps, forwardRef, useCallback, useEffect, useState } from "react";
 import { NumericFormat, NumericFormatProps } from "react-number-format";
@@ -55,7 +56,7 @@ export const NumberInput = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement === (ref as React.RefObject<HTMLInputElement>).current) {
+      if (document.activeElement === (ref as React.RefObject<HTMLInputElement>)?.current) {
         if (e.key === "ArrowUp") {
           handleIncrement();
         } else if (e.key === "ArrowDown") {
@@ -152,5 +153,3 @@ export const NumberInput = ({
     </div>
   );
 };
-
-// NumberInput.displayName = "NumberInput";

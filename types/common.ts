@@ -114,8 +114,6 @@ export type FormStep = {
   description: string;
   schema: z.ZodType<any>;
   component: React.ComponentType<{
-    control: Control<any>;
-    watch: any;
     className?: string;
   }>;
 };

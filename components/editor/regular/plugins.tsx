@@ -4,7 +4,7 @@ import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
-import { ContentEditable } from "@/components/ui/editor/content-editable";
+import { ContentEditable } from "@/components/editor/content-editable";
 import { KeyboardShortcutPlugin } from "../plugins/keyboard-shortcut-plugin";
 import { ToolbarPlugin } from "../plugins/toolbar/toolbar-plugin";
 import { FormatParagraph } from "../plugins/block-format/format-paragraph";

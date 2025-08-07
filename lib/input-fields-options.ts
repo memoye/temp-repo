@@ -1,4 +1,12 @@
-import { ClientTypes, EventReminderTypes, RecurringRuleTypes, TimeUnits } from "./enum-values";
+import {
+  CaseBillingMethods,
+  CasePermissionUserTypes,
+  ClientTypes,
+  EventReminderTypes,
+  RecurringRuleTypes,
+  TaskPriorities,
+  TimeUnits,
+} from "./enum-values";
 
 export const recurringRuleTypeOptions = [
   {
@@ -51,4 +59,29 @@ export const clientTypeOptions = [
     value: ClientTypes.Organization,
     label: "Organization",
   },
+];
+
+export const casePermissionUserTypeOptions = [
+  {
+    value: CasePermissionUserTypes.SuperAdmin,
+    label: "Super Admin",
+  },
+  {
+    value: CasePermissionUserTypes.Admin,
+    label: "Admin",
+  },
+  {
+    value: CasePermissionUserTypes.Regular,
+    label: "Regular",
+  },
+];
+
+export const caseBillingMethodOptions = [
+  { label: "Method 1", value: CaseBillingMethods.Card },
+  { label: "Method 2", value: CaseBillingMethods.Bank },
+];
+
+export const taskPrioritiesOptions = [
+  { label: "Normal", value: TaskPriorities.Normal },
+  { label: "High", value: TaskPriorities.High },
 ];

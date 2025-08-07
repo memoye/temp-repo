@@ -48,6 +48,9 @@ export function getCasesColumns(
       size: 32,
       enableSorting: false,
       enableHiding: false,
+      meta: {
+        excludeClick: true,
+      },
     },
     {
       id: "id",
@@ -84,7 +87,7 @@ export function getCasesColumns(
         variant: "multiSelect",
         options: courtOptions,
       },
-      enableColumnFilter: true,
+      // enableColumnFilter: true,
     },
     {
       id: "assignedTo",
@@ -95,7 +98,7 @@ export function getCasesColumns(
         variant: "multiSelect",
         options: assigneesOptions,
       },
-      enableColumnFilter: true,
+      // enableColumnFilter: true,
       enableSorting: false,
     },
     {
@@ -150,7 +153,7 @@ export function getCasesColumns(
         options: statusOptions,
         icon: CalendarIcon,
       },
-      enableColumnFilter: true,
+      // enableColumnFilter: true,
       enableSorting: false,
       size: 140,
     },
@@ -178,6 +181,9 @@ export function getCasesColumns(
             </DropdownMenuContent>
           </DropdownMenu>
         );
+      },
+      meta: {
+        excludeClick: true,
       },
       size: 32,
     },

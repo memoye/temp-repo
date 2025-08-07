@@ -6,20 +6,21 @@ import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { caseFormSchema } from "@/schemas/cases-schema";
+import { caseFormStepsSchema } from "@/schemas/cases-schema";
 import { isEqual } from "@/lib/utils";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
-import { InfoIcon } from "lucide-react";
+// import { InfoIcon } from "lucide-react";
 import { PageWrapper } from "@/app/_components/page-wrapper";
 import { BackButton } from "@/app/_components/back-button";
 import { PageHeader } from "@/app/_components/page-header";
 import { DesktopStepNavigation } from "../_components/case-form/desktop-step-nav";
 import { MobileStepNavigation } from "../_components/case-form/mobile-step-nav";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+// import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import type { CaseFormValues } from "@/types/cases";
+import type { CaseFormStepsValues } from "@/types/cases";
 import { newCaseSteps } from "@/config/new-case-steps";
+import { CasesManager } from "@/services/case-manager";
 
 const PERSISTENCE_KEY = "draft-case-form";
 
@@ -33,7 +34,7 @@ const defaultUser = {
   contactType: 1,
 };
 
-const initialValues: CaseFormValues = {
+const initialValues: CaseFormStepsValues = {
   generalInfo: {
     client: defaultUser,
     courtId: 0,
@@ -60,76 +61,74 @@ const initialValues: CaseFormValues = {
     responsibleLawyers: [],
     status: 1,
   },
-  ...({} as any), // TODO: Add other sections
+
+  relatedContacts: {
+    relatedContacts: [],
+  },
+
+  permissions: {
+    permission: { type: 1, permissions: [] },
+    blockedUsers: [],
+  },
+
+  customFields: {
+    customFields: [],
+  },
+
+  billing: {
+    isBillable: true,
+    billingPreference: {
+      balanceNotificationSettings: {
+        amount: 0,
+        isPercentage: false,
+        value: 0,
+      },
+      budgetNotificationSettings: {
+        amount: 0,
+        isPercentage: false,
+        value: 0,
+      },
+      amount: 0,
+      billingMethod: 2,
+      courtAppearanceFee: 0,
+    },
+    sendInvoiceToAll: false,
+    balanceNotifications: [],
+    budgetNotifications: [],
+    payers: [],
+  },
 };
 
 export default function NewCasePage() {
   const router = useRouter();
-  const { data: session, status } = useSession({
-    required: true,
-    onUnauthenticated() {
-      router.push("/login");
-    },
-  });
+  const { data: session, status } = useSession();
   const searchParams = useSearchParams();
   const currentStepId = searchParams.get("step") || newCaseSteps[0].id;
-
+  const [lastSavedData, setLastSavedData] = useState<CaseFormStepsValues | null>(null);
+  const [hasDraftData, setHasDraftData] = useState(false);
   const currentStepIndex = newCaseSteps.findIndex((step) => step.id === currentStepId);
   const currentStep = currentStepIndex >= 0 ? newCaseSteps[currentStepIndex] : newCaseSteps[0];
 
-  const [showDraftAlert, setShowDraftAlert] = useState(false);
-
-  const [lastSavedData, setLastSavedData] = useState<CaseFormValues | null>(null);
-
-  const form = useForm<CaseFormValues>({
-    resolver: zodResolver(caseFormSchema),
-    defaultValues: initialValues,
+  const form = useForm<CaseFormStepsValues>({
+    resolver: zodResolver(caseFormStepsSchema),
+    values: {
+      ...initialValues,
+      generalInfo: {
+        ...initialValues.generalInfo,
+        firmId: session?.user?.FirmId || "",
+      },
+    },
     mode: "onChange",
   });
 
   const { handleSubmit, trigger: _, formState, watch, reset } = form;
   const { isValid } = formState;
+
   const formData = watch();
 
   const getDraftKey = useCallback(() => {
     return session?.user?.id ? `${PERSISTENCE_KEY}-${session.user.id}` : null;
   }, [session?.user?.id]);
-
-  // const saveDraft = useCallback(() => {
-  //   const draftKey = getDraftKey();
-  //   if (!draftKey) return;
-
-  //   localStorage.setItem(draftKey, JSON.stringify(formData));
-  //   setLastSavedData(formData);
-  //   showSuccessToast("Draft saved", {
-  //     description: "Your progress has been saved to this device.",
-  //   });
-  // }, [formData, getDraftKey]);
-
-  const clearDraft = useCallback(() => {
-    const draftKey = getDraftKey();
-    if (!draftKey) return;
-
-    localStorage.removeItem(draftKey);
-    // setHasDraftData(false);
-    setLastSavedData(null);
-    setShowDraftAlert(false);
-  }, [getDraftKey]);
-
-  const handleDiscardDraft = useCallback(() => {
-    clearDraft();
-    reset(initialValues);
-  }, [clearDraft, reset]);
-
-  const handleContinueDraft = useCallback(() => {
-    setShowDraftAlert(false);
-    // Keep the loaded draft data
-  }, []);
-
-  // const handleDiscardAndExit = useCallback(() => {
-  //   clearDraft();
-  //   // The BackButton component will handle navigation
-  // }, [clearDraft]);
 
   // Auto-save logic with proper dependency management
   useEffect(() => {
@@ -138,77 +137,44 @@ export default function NewCasePage() {
     const draftKey = getDraftKey();
     if (!draftKey) return;
 
-    // Debounce the auto-save
-    const timer = setTimeout(() => {
-      // Check if current form data is equal to initial values
-      const isFormEmpty = isEqual(formData, initialValues);
-
-      // Check if current form data is equal to last saved data
-      const isUnchanged = lastSavedData && isEqual(formData, lastSavedData);
-
-      if (isFormEmpty) {
-        // Clear draft if form is empty
-        const existingDraft = localStorage.getItem(draftKey);
-        if (existingDraft) {
-          localStorage.removeItem(draftKey);
-          // setHasDraftData(false);
-          setLastSavedData(null);
-        }
-      } else if (!isUnchanged) {
-        // Save draft if there are changes
-        localStorage.setItem(draftKey, JSON.stringify(formData));
-        // setHasDraftData(true);
-        setLastSavedData(formData);
-      }
-    }, 500);
-
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData, session?.user?.id, status]); // Removed problematic dependencies
-
-  // Load draft on mount
-  useEffect(() => {
-    if (session?.user?.id && status === "authenticated") {
-      const draftKey = getDraftKey();
-      if (!draftKey) return;
-
-      const draftData = localStorage.getItem(draftKey);
-      // console.log({ initialValues, draftData: JSON.parse(draftData) });
-      if (draftData && !isEqual(initialValues, JSON.parse(draftData))) {
-        try {
-          const parsedData = JSON.parse(draftData);
-          // setHasDraftData(true);
-          setLastSavedData(parsedData);
-          setShowDraftAlert(true);
-          reset(parsedData);
-        } catch (error) {
-          console.error("Failed to parse draft data:", error);
-          localStorage.removeItem(draftKey);
-        }
+    const savedData = localStorage.getItem(draftKey);
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData) as CaseFormStepsValues;
+        reset({
+          ...parsedData,
+          generalInfo: {
+            ...parsedData.generalInfo,
+            firmId: session?.user?.FirmId || "", // Ensure firmId is always updated
+          },
+        });
+        setLastSavedData(parsedData);
+        setHasDraftData(true);
+      } catch (error) {
+        console.error("Failed to parse saved form data", error);
+        localStorage.removeItem(draftKey);
       }
     }
   }, [session?.user?.id, status, getDraftKey, reset]);
 
-  useEffect(() => {
-    if (showDraftAlert) {
-      setShowDraftAlert(false);
+  const clearDraft = useCallback(() => {
+    const draftKey = getDraftKey();
+    if (draftKey) {
+      localStorage.removeItem(draftKey);
+      setHasDraftData(false);
+      setLastSavedData(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStepId]);
+  }, [getDraftKey]);
 
   const mutation = useMutation({
-    mutationFn: (data: any) => {
-      return fetch("/api/cases", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-    },
+    mutationFn: CasesManager.create,
     onSuccess: () => {
-      clearDraft(); // Clear draft on successful submission
+      // clearDraft(); // Clear draft on successful submission
       showSuccessToast("Case created successfully", {
         description: "The new case has been added to the system.",
       });
-      router.push("/cases");
+      clearDraft();
+      router.replace("/cases");
     },
     onError: (error) => {
       showErrorToast("Error creating case", {
@@ -217,18 +183,26 @@ export default function NewCasePage() {
     },
   });
 
-  const onSubmit = (data: CaseFormValues) => {
-    mutation.mutate(data);
+  const onSubmit = (data: CaseFormStepsValues) => {
+    console.log({ data });
+    const payload = {
+      ...data.generalInfo,
+      ...data.relatedContacts,
+      ...data.permissions,
+      ...data.customFields,
+      ...data.billing,
+    };
+    mutation.mutate(payload);
   };
 
   const goToStep = async (stepId: string) => {
     // Validate current step before navigating
     // const stepField = stepId.split(".")[0];
-    const isValid = true; // await trigger(stepField as any);
+    // const isValid = true; // await trigger(stepField as any);
 
-    if (isValid) {
-      router.push(`/cases/new?step=${stepId}`);
-    }
+    // if (isValid) {
+    router.replace(`/cases/new?step=${stepId}`);
+    // }
   };
 
   const nextStep = async () => {
@@ -259,7 +233,14 @@ export default function NewCasePage() {
     <div className="relative flex">
       {/* Sticky Sidebar Navigation (Desktop) */}
       <div className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 space-y-6 border-r bg-sidebar p-4 py-6 group-has-[[data-collapsible=icon]]/sidebar-wrapper:top-12 group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-[calc(100vh-3rem)] @3xl/main:block">
-        <BackButton fallback="/cases" className="w-fit border-0 px-0! hover:bg-transparent" />
+        <BackButton
+          confirmDialog={{
+            title: "Are you sure?",
+            description: "You will lose any unsaved changes.",
+          }}
+          fallback="/cases"
+          className="w-fit border-0 px-0! hover:bg-transparent"
+        />
 
         <div>
           <div className="mb-4">
@@ -282,27 +263,6 @@ export default function NewCasePage() {
         <Form {...form}>
           <PageHeader title="New Case" description="Add a new case to the system" />
 
-          {showDraftAlert && (
-            <Alert className="mb-4 border-l-4 border-warning bg-warning/15">
-              <InfoIcon className="size-4" />
-              <AlertTitle>Draft recovered!</AlertTitle>
-              <AlertDescription className="flex flex-col items-center justify-between gap-4 @[620px]/main:flex-row">
-                <p className="w-full text-sm">
-                  You have unsaved changes from a previous session.
-                </p>
-
-                <div className="flex w-full justify-end gap-2 @[620px]/main:w-fit">
-                  <Button variant="outline" size="sm" onClick={handleDiscardDraft}>
-                    Discard
-                  </Button>
-                  <Button size="sm" variant="warning" onClick={handleContinueDraft}>
-                    Continue
-                  </Button>
-                </div>
-              </AlertDescription>
-            </Alert>
-          )}
-
           {/* Mobile Step Navigation */}
           <div className="@3xl/main:hidden">
             <MobileStepNavigation
@@ -320,7 +280,7 @@ export default function NewCasePage() {
                 <p className="text-sm text-accent-foreground">{currentStep.description}</p>
               </div>
 
-              <currentStep.component control={form.control} watch={form.watch} />
+              <currentStep.component className="space-y-4" />
 
               <div className="flex justify-between">
                 <Button

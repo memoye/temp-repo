@@ -22,8 +22,8 @@ export const CasePermissionUserTypes = {
 
 // TODO: Replace with actual billing methods
 export const CaseBillingMethods = {
-  Method1: 1,
-  Method2: 2,
+  Card: 1,
+  Bank: 2,
 };
 
 export const ClientTypes = {

@@ -2,7 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 import { format, isAfter, isBefore } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn, validateFolderName } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Combobox as _Combobox } from "@/components/ui/_combobox";
 import {
@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { CaseFormValues } from "@/types/cases";
+import type { CaseFormStepsValues, CaseFormValues } from "@/types/cases";
 import { CalendarIcon, LoaderIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -35,7 +35,11 @@ import {
 } from "@/components/ui/combobox";
 import { useCountriesLookup } from "@/hooks/lookups/use-countries-lookup";
 import { useFirmDetails } from "@/hooks/use-firm-details";
-import { useCaseCourts, useCaseLocations } from "@/hooks/lookups/use-case-lookups";
+import {
+  useCaseCourts,
+  useCaseLocations,
+  useCaseLookups,
+} from "@/hooks/lookups/use-case-lookups";
 import { useFirmUsers } from "@/hooks/use-firm-users";
 import { MultiSelectField } from "@/components/ui/combobox/multiselect-field";
 import { usePracticeAreasLookup } from "@/hooks/lookups/use-practice-areas-lookup";
@@ -44,17 +48,20 @@ import Link from "next/link";
 import { useState } from "react";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
 import { RegularEditor } from "@/components/editor/regular/regular-editor";
+import { Label } from "@/components/ui/label";
+import { useDocumentCategories } from "@/hooks/lookups/use-document-categories";
+import { Textarea } from "@/components/ui/textarea";
 
 const today = new Date().setHours(0, 0, 0, 0);
-export function GeneralInfoStep() {
-  const { control, ...form } = useFormContext<CaseFormValues>();
+
+export function GeneralInfoStep({ className }: { className?: string }) {
+  const { control, ...form } = useFormContext<CaseFormStepsValues>();
 
   const [searchClient, setSearchClient] = useState("");
   const debouncedClientSearch = useDebounceValue(searchClient, 500);
+  const { firmDetails } = useFirmDetails();
 
-  const { firmDetails, isLoadingFirmDetails } = useFirmDetails();
-  // const { data: caseLookupsData, isLoading: isLoadingCaseLookups } = useCaseLookups();
-  const { countries, isLoadingCountries } = useCountriesLookup();
+  const { countries } = useCountriesLookup();
   const stateLabel =
     firmDetails?.country.stateLabel ||
     countries?.find((c) => c.code === firmDetails?.country.code)?.stateLabel ||
@@ -69,11 +76,10 @@ export function GeneralInfoStep() {
     Keyword: debouncedClientSearch,
     PageSize: 1000,
   });
-
-  console.log(form.watch("generalInfo.state"));
+  const { docCats, isLoadingDocCats } = useDocumentCategories();
 
   return (
-    <div className="space-y-4">
+    <div className={className}>
       <FormField
         control={control}
         name="generalInfo.name"
@@ -129,15 +135,15 @@ export function GeneralInfoStep() {
                     ) : (
                       <>
                         <ComboboxEmpty>No results.</ComboboxEmpty>
+                        {isFetchingClients && <ComboboxLoading />}
                         {clients?.map((c) => (
-                          <ComboboxItem key={c.contactId} value={c.contactId}>
+                          <ComboboxItem key={c.contactId} value={c.contactId || ""}>
                             {c.name}
                           </ComboboxItem>
                         ))}
                       </>
                     )}
                   </ComboboxGroup>
-                  {isFetchingClients && <ComboboxLoading />}
                   <Button
                     className="mt-0.5 w-full text-sm text-primary"
                     type="button"
@@ -203,7 +209,8 @@ export function GeneralInfoStep() {
                       isLoadingLocations
                         ? "Loading..."
                         : field.value?.id
-                          ? locations?.find((s) => String(s.id) === String(field.value))?.name
+                          ? locations?.find((s) => String(s.id) === String(field.value?.id))
+                              ?.name
                           : "Select state"
                     }
                     error={fieldState.invalid}
@@ -243,12 +250,11 @@ export function GeneralInfoStep() {
                 value={String(field.value || "")}
                 onValueChange={(value) => {
                   field.onChange(Number(value));
-                  form.resetField("generalInfo.courtId");
                 }}
               >
                 <FormControl>
                   <ComboboxInput
-                    // disabled={!field.value}
+                    // disabled={isPending}
                     key={field.value}
                     autoComplete={"none"}
                     className={cn(field.value && "placeholder:text-foreground")}
@@ -292,13 +298,13 @@ export function GeneralInfoStep() {
           name="generalInfo.originatingLawyer"
           render={({ field, fieldState }) => (
             <FormItem className="flex-1">
-              <FormLabel aria-required>Originating Solicitor</FormLabel>
+              <FormLabel aria-required>Originating Solicitor </FormLabel>
               <Combobox
                 type="single"
                 value={String(field.value?.contactId || "")}
                 onValueChange={(value) => {
                   const val = firmUsers?.find((s) => String(s.contactId) === String(value));
-                  field.onChange(val);
+                  field.onChange({ ...val, relationship: "Originating Solicitor" });
                 }}
               >
                 <FormControl>
@@ -310,7 +316,8 @@ export function GeneralInfoStep() {
                         ? "Loading..."
                         : field.value?.contactId
                           ? firmUsers?.find(
-                              (user) => String(user?.contactId) === String(field.value),
+                              (user) =>
+                                String(user?.contactId) === String(field.value?.contactId),
                             )?.name
                           : "Select originating solicitor"
                     }
@@ -328,7 +335,7 @@ export function GeneralInfoStep() {
                           No results.
                         </ComboboxEmpty>
                         {firmUsers?.map((user) => (
-                          <ComboboxItem key={user.contactId} value={user.contactId}>
+                          <ComboboxItem key={user.contactId} value={user.contactId || ""}>
                             {user.name}
                           </ComboboxItem>
                         ))}
@@ -349,10 +356,10 @@ export function GeneralInfoStep() {
           required
           options={firmUsers.map((user) => ({
             label: user.name,
-            value: user.contactId,
+            value: user.contactId || "",
             ...user,
           }))}
-          getOptionValue={(option) => option.contactId}
+          getOptionValue={(option) => option.contactId || ""}
           getOptionLabel={(option) => option.label}
           getFieldValues={(fieldValue) =>
             (fieldValue as { contactId: string }[])?.map((user) => user?.contactId || "") || []
@@ -400,7 +407,9 @@ export function GeneralInfoStep() {
                   ) : (
                     <>
                       {practiceAreas?.map((pa) => (
-                        <SelectItem value={String(pa.id)}>{pa.name}</SelectItem>
+                        <SelectItem key={pa.id} value={String(pa.id)}>
+                          {pa.name}
+                        </SelectItem>
                       ))}
                     </>
                   )}
@@ -542,23 +551,79 @@ export function GeneralInfoStep() {
       <FormField
         control={control}
         name="generalInfo.description"
-        render={({ field, fieldState }) => (
-          <FormItem>
-            <FormLabel>Description</FormLabel>
+        render={({ field }) => (
+          <FormItem className="">
+            <FormLabel aria-required>Description</FormLabel>
             <FormControl>
-              <RegularEditor
-                initialHtml={field.value || ""}
-                placeholder="Write a simple message..."
-                onChange={field.onChange}
-                maxLength={500}
-                hasError={fieldState.invalid}
-                contentEditableClassName="max-h-[750px] min-h-52"
-              />
+              <Textarea {...field} className="resize-none" rows={5} />
             </FormControl>
             <FormMessage />
           </FormItem>
         )}
       />
+
+      <div>
+        <Label className="mb-4 inline-block text-base font-bold">Document Folder</Label>
+
+        <div className="grid items-start gap-x-6 gap-y-4 @2xl/page:grid-cols-2 [&_input]:bg-transparent">
+          <FormField
+            control={control}
+            name="generalInfo.documentFolder.categoryId"
+            render={({ field }) => (
+              <FormItem className="flex-1">
+                <FormLabel aria-required htmlFor="documentFolder.categoryId">
+                  Category
+                </FormLabel>
+                <Select
+                  onValueChange={(value) => field.onChange(value ? Number(value) : "")}
+                  defaultValue={String(field.value || "")}
+                  value={String(field.value || "")}
+                >
+                  <FormControl>
+                    <SelectTrigger className="w-full" id="documentFolder.categoryId">
+                      <SelectValue placeholder="Select folder category" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent className="max-h-[500px]">
+                    {isLoadingDocCats ? (
+                      <div className="grid min-h-[80px] w-full place-items-center">
+                        <LoaderIcon className="animate-spin text-accent-foreground" />
+                      </div>
+                    ) : (
+                      docCats?.map((pa) => (
+                        <SelectItem key={pa.id} value={String(pa.id)}>
+                          {pa.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={control}
+            name="generalInfo.documentFolder.name"
+            render={({ field, fieldState }) => (
+              <FormItem>
+                <FormLabel aria-required>Name</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="case-folder-01"
+                    {...field}
+                    onChange={(event) => {
+                      field.onChange(validateFolderName(event.target.value));
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+      </div>
     </div>
   );
 }

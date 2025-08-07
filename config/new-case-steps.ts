@@ -44,31 +44,9 @@ export const newCaseSteps: FormStep[] = [
   },
   {
     id: "billing",
-    label: "Billing",
+    label: "Billing Preferences",
     description: "Manage billing preferences for this case.",
     schema: billingPreferencesSchema,
     component: BillingPreferencesStep,
   },
-
-  // {
-  //   id: "permissions",
-  //   label: "Permissions",
-  //   description: "Description and status",
-  //   schema: caseDetailsSchema,
-  //   component: () => "DetailsStep",
-  // },
-  // {
-  //   id: "customFields",
-  //   label: "Custom Fields",
-  //   description: "Upload relevant files",
-  //   schema: documentsSchema,
-  //   component: () => "DocumentsStep",
-  // },
-  // {
-  //   id: "billingPreferences",
-  //   label: "Billing Preferences",
-  //   description: "Upload files",
-  //   schema: documentsSchema,
-  //   component: () => "tep",
-  // },
 ];

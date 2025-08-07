@@ -20,6 +20,7 @@ interface DataTableProps<TData> extends React.ComponentProps<"div"> {
   isLoading?: boolean;
   skeletonProps?: DataTableSkeletonProps;
   emptyMessage?: React.ReactNode;
+  onRowClick?: (data: TData) => void;
 }
 
 export function DataTable<TData>({
@@ -30,6 +31,7 @@ export function DataTable<TData>({
   skeletonProps,
   isLoading,
   emptyMessage,
+  onRowClick,
   ...props
 }: DataTableProps<TData>) {
   const cozyCellWidths = Array.from(
@@ -91,7 +93,20 @@ export function DataTable<TData>({
             <TableBody>
               {table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    onClick={(e) => {
+                      // Check if the click target is inside an excluded column
+                      const isExcludedColumn = (e.target as HTMLElement).closest(
+                        '[data-exclude-click="true"]',
+                      );
+
+                      if (!isExcludedColumn) {
+                        onRowClick?.(row.original);
+                      }
+                    }}
+                  >
                     {row.getVisibleCells().map((cell) => {
                       return (
                         <TableCell
@@ -100,6 +115,7 @@ export function DataTable<TData>({
                             ...getCommonPinningStyles({ column: cell.column }),
                           }}
                           data-state={cell.column.getIsPinned() && "pinned"}
+                          data-exclude-click={cell.column.columnDef.meta?.excludeClick}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
