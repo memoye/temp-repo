@@ -4,6 +4,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
+import { Slot } from "@radix-ui/react-slot";
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -54,7 +55,7 @@ const PopoverItem = ({
     <button
       type="button"
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
+        "flex w-full items-center gap-2 rounded px-4 py-2 text-xs font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
         {
           "text-foreground": variant === "default",
           "text-primary": variant === "primary",

@@ -51,3 +51,5 @@ export interface Task {
     contactType: number;
   };
 }
+
+export type TaskItem = Omit<Task, "comments" | "reminders">;

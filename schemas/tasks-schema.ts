@@ -30,17 +30,9 @@ export const taskSchema = z.object({
   title: z.string().min(1, { message: "Task title is required" }),
   description: z
     .string()
-    .min(17, {
-      message: "The description must be at least 10 characters.",
-    })
-    .max(500, {
-      message: "The description must be at most 500 characters.",
-    }),
-  dueDate: z
-    .date({
-      required_error: "Select date.",
-    })
-    .optional(),
+    .min(17, { message: "The description must be at least 10 characters." })
+    .max(500, { message: "The description must be at most 500 characters." }),
+  dueDate: z.any({ required_error: "Select date." }).optional(),
   status: z
     .number()
     .refine(

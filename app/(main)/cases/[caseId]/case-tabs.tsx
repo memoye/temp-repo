@@ -53,7 +53,7 @@ export function CaseTabs({
   onTabChange: (tab: string) => void;
 }) {
   return (
-    <nav className="sticky top-16 max-w-full overflow-x-auto border-b border-border bg-accent py-2 group-has-[[data-collapsible=icon]]/sidebar-wrapper:top-12">
+    <nav className="sticky top-16 z-50 max-w-full overflow-x-auto border-b border-border bg-accent py-2 group-has-[[data-collapsible=icon]]/sidebar-wrapper:top-12">
       <ul className="flex items-center gap-2">
         {caseNavItems.map((item) => (
           <li className="relative" key={item.name}>

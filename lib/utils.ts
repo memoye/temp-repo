@@ -6,7 +6,7 @@ import { twMerge } from "tailwind-merge";
 import { Event } from "@/types/schedules";
 import { addMinutes } from "date-fns";
 import { showWarningToast } from "./toast";
-import { Task, TaskPriority, TaskStatus } from "@/types/tasks";
+import { Task, TaskItem, TaskPriority, TaskStatus } from "@/types/tasks";
 
 /**
  * className helper
@@ -256,26 +256,28 @@ export function validateFolderName(input: string) {
   return sanitizedName;
 }
 
-export function groupTasksByStatus(tasks?: Task[]) {
-  if (!tasks) return {};
+export type TaskColumnId = `COL__${TaskStatus}`;
 
+export function groupTasksByStatus(tasks?: TaskItem[]): Record<TaskColumnId, TaskItem[]> {
   const defaultGroup = {
-    [TaskStatuses.Completed]: [],
-    [TaskStatuses.InProgress]: [],
-    [TaskStatuses.NotStarted]: [],
-    [TaskStatuses.Todo]: [],
+    [`COL__${TaskStatuses.Todo}`]: [],
+    [`COL__${TaskStatuses.NotStarted}`]: [],
+    [`COL__${TaskStatuses.InProgress}`]: [],
+    [`COL__${TaskStatuses.Completed}`]: [],
   };
+
+  if (!tasks) return defaultGroup as unknown as Record<TaskColumnId, TaskItem[]>;
 
   const groupedTasks = tasks.reduce(
     (acc, task) => {
-      const status = task.status;
+      const status = `COL__${task.status}` as const;
       if (!acc[status]) {
         acc[status] = [];
       }
       acc[status].push(task);
       return acc;
     },
-    {} as Record<string, Task[]>,
+    defaultGroup as unknown as Record<TaskColumnId, TaskItem[]>,
   );
 
   return {
@@ -298,3 +300,4 @@ export function getTaskStatusLabel(status: TaskStatus) {
       return "Unknown";
   }
 }
+

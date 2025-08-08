@@ -195,6 +195,13 @@ type KanbanRootProps<T> = Omit<DndContextProps, "collisionDetection"> &
     strategy?: SortableContextProps["strategy"];
     orientation?: "horizontal" | "vertical";
     flatCursor?: boolean;
+    handleDragEnd?: ({
+      id,
+      newColumnId,
+    }: {
+      id: UniqueIdentifier;
+      newColumnId: UniqueIdentifier | null;
+    }) => void;
   } & (T extends object ? GetItemValue<T> : Partial<GetItemValue<T>>);
 
 function KanbanRoot<T>(props: KanbanRootProps<T>) {
@@ -208,6 +215,7 @@ function KanbanRoot<T>(props: KanbanRootProps<T>) {
     getItemValue: getItemValueProp,
     accessibility,
     flatCursor = false,
+    handleDragEnd,
     ...kanbanProps
   } = props;
 
@@ -368,6 +376,31 @@ function KanbanRoot<T>(props: KanbanRootProps<T>) {
       if (!over) {
         setActiveId(null);
         return;
+      }
+
+      const isColumn = active.id in value;
+      const itemType = isColumn ? "column" : "item";
+      const position = isColumn
+        ? Object.keys(value).indexOf(over.id as string) + 1
+        : (() => {
+            const column = getColumn(over.id);
+            if (!column || !value[column]) return 1;
+            return value[column].findIndex((item) => getItemValue(item) === over.id) + 1;
+          })();
+      const total = isColumn
+        ? Object.keys(value).length
+        : (() => {
+            const column = getColumn(over.id);
+            return column ? (value[column]?.length ?? 0) : 0;
+          })();
+
+      const overColumn = getColumn(over.id);
+      const activeColumn = getColumn(active.id);
+      if (itemType === "item") {
+        handleDragEnd?.({
+          id: active.id,
+          newColumnId: overColumn, //|| "",
+        });
       }
 
       if (active.id in value && over.id in value) {
@@ -776,44 +809,83 @@ interface KanbanColumnHandleProps extends React.ComponentPropsWithoutRef<"button
   asChild?: boolean;
 }
 
-const KanbanColumnHandle = React.forwardRef<HTMLButtonElement, KanbanColumnHandleProps>(
-  (props, forwardedRef) => {
-    const { asChild, disabled, className, ...columnHandleProps } = props;
+// const KanbanColumnHandle = React.forwardRef<HTMLButtonElement, KanbanColumnHandleProps>(
+//   (props, forwardedRef) => {
+//     const { asChild, disabled, className, ...columnHandleProps } = props;
 
-    const context = useKanbanContext(COLUMN_NAME);
-    const columnContext = useKanbanColumnContext(COLUMN_HANDLE_NAME);
+//     const context = useKanbanContext(COLUMN_NAME);
+//     const columnContext = useKanbanColumnContext(COLUMN_HANDLE_NAME);
 
-    const isDisabled = disabled ?? columnContext.disabled;
+//     const isDisabled = disabled ?? columnContext.disabled;
 
-    const composedRef = useComposedRefs(forwardedRef, (node) => {
-      if (isDisabled) return;
-      columnContext.setActivatorNodeRef(node);
-    });
+//     const composedRef = useComposedRefs(forwardedRef, (node) => {
+//       if (isDisabled) return;
+//       columnContext.setActivatorNodeRef(node);
+//     });
 
-    const HandlePrimitive = asChild ? Slot : "button";
+//     const HandlePrimitive = asChild ? Slot : "button";
 
-    return (
-      <HandlePrimitive
-        type="button"
-        aria-controls={columnContext.id}
-        data-disabled={isDisabled}
-        data-dragging={columnContext.isDragging ? "" : undefined}
-        data-slot="kanban-column-handle"
-        {...columnHandleProps}
-        {...(isDisabled ? {} : columnContext.attributes)}
-        {...(isDisabled ? {} : columnContext.listeners)}
-        ref={composedRef}
-        className={cn(
-          "select-none disabled:pointer-events-none disabled:opacity-50",
-          context.flatCursor ? "cursor-default" : "cursor-grab data-dragging:cursor-grabbing",
-          className,
-        )}
-        disabled={isDisabled}
-      />
-    );
-  },
-);
-KanbanColumnHandle.displayName = COLUMN_HANDLE_NAME;
+//     return (
+//       <HandlePrimitive
+//         type="button"
+//         aria-controls={columnContext.id}
+//         data-disabled={isDisabled}
+//         data-dragging={columnContext.isDragging ? "" : undefined}
+//         data-slot="kanban-column-handle"
+//         {...columnHandleProps}
+//         {...(isDisabled ? {} : columnContext.attributes)}
+//         {...(isDisabled ? {} : columnContext.listeners)}
+//         ref={composedRef}
+//         className={cn(
+//           "select-none disabled:pointer-events-none disabled:opacity-50",
+//           context.flatCursor ? "cursor-default" : "cursor-grab data-dragging:cursor-grabbing",
+//           className,
+//         )}
+//         disabled={isDisabled}
+//       />
+//     );
+//   },
+// );
+
+function KanbanColumnHandle(
+  props: Pick<React.ComponentProps<"button">, "ref"> & KanbanColumnHandleProps,
+) {
+  const { asChild, disabled, className, ref, ...columnHandleProps } = props;
+
+  const context = useKanbanContext(COLUMN_NAME);
+  const columnContext = useKanbanColumnContext(COLUMN_HANDLE_NAME);
+
+  const isDisabled = disabled ?? columnContext.disabled;
+
+  const composedRef = useComposedRefs(ref, (node) => {
+    if (isDisabled) return;
+    columnContext.setActivatorNodeRef(node);
+  });
+
+  const HandlePrimitive = asChild ? Slot : "button";
+
+  return (
+    <HandlePrimitive
+      type="button"
+      aria-controls={columnContext.id}
+      data-disabled={isDisabled}
+      data-dragging={columnContext.isDragging ? "" : undefined}
+      data-slot="kanban-column-handle"
+      {...columnHandleProps}
+      {...(isDisabled ? {} : columnContext.attributes)}
+      {...(isDisabled ? {} : columnContext.listeners)}
+      ref={composedRef}
+      className={cn(
+        "select-none disabled:pointer-events-none disabled:opacity-50",
+        context.flatCursor ? "cursor-default" : "cursor-grab data-dragging:cursor-grabbing",
+        className,
+      )}
+      disabled={isDisabled}
+    />
+  );
+}
+
+// KanbanColumnHandle.displayName = COLUMN_HANDLE_NAME;
 
 interface KanbanItemContextValue {
   id: string;
@@ -835,15 +907,17 @@ function useKanbanItemContext(consumerName: string) {
   return context;
 }
 
-interface KanbanItemProps extends React.ComponentPropsWithoutRef<"div"> {
+interface KanbanItemProps extends React.ComponentProps<"div"> {
   value: UniqueIdentifier;
   asHandle?: boolean;
   asChild?: boolean;
   disabled?: boolean;
+  clickRef?: React.RefObject<HTMLButtonElement>;
 }
 
-const KanbanItem = React.forwardRef<HTMLDivElement, KanbanItemProps>((props, forwardedRef) => {
-  const { value, style, asHandle, asChild, disabled, className, ...itemProps } = props;
+function KanbanItem(props: KanbanItemProps) {
+  const { value, style, asHandle, asChild, disabled, clickRef, className, ref, ...itemProps } =
+    props;
 
   const id = React.useId();
   const context = useKanbanContext(ITEM_NAME);
@@ -868,7 +942,7 @@ const KanbanItem = React.forwardRef<HTMLDivElement, KanbanItemProps>((props, for
     throw new Error(`\`${ITEM_NAME}\` value cannot be an empty string`);
   }
 
-  const composedRef = useComposedRefs(forwardedRef, (node) => {
+  const composedRef = useComposedRefs(ref, (node) => {
     if (disabled) return;
     setNodeRef(node);
   });
@@ -922,8 +996,8 @@ const KanbanItem = React.forwardRef<HTMLDivElement, KanbanItemProps>((props, for
       />
     </KanbanItemContext.Provider>
   );
-});
-KanbanItem.displayName = ITEM_NAME;
+};
+// KanbanItem.displayName = ITEM_NAME;
 
 interface KanbanItemHandleProps extends React.ComponentPropsWithoutRef<"button"> {
   asChild?: boolean;

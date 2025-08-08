@@ -36,7 +36,7 @@ interface OverviewSectionProps {
 
 export function CaseOverview({ caseData, isLoading }: OverviewSectionProps) {
   return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-8 pb-6 lg:flex-row lg:items-start">
       <Card className="flex-1">
         <CardHeader className="border-b bg-muted/20 px-6 py-5">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

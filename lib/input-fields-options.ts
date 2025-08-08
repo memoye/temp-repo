@@ -5,6 +5,7 @@ import {
   EventReminderTypes,
   RecurringRuleTypes,
   TaskPriorities,
+  TaskStatuses,
   TimeUnits,
 } from "./enum-values";
 
@@ -81,7 +82,14 @@ export const caseBillingMethodOptions = [
   { label: "Method 2", value: CaseBillingMethods.Bank },
 ];
 
-export const taskPrioritiesOptions = [
+export const taskPriorityOptions = [
   { label: "Normal", value: TaskPriorities.Normal },
   { label: "High", value: TaskPriorities.High },
+];
+
+export const taskStatusOptions = [
+  { label: "Todo", value: TaskStatuses.Todo },
+  { label: "Not Started", value: TaskStatuses.NotStarted },
+  { label: "In Progress", value: TaskStatuses.InProgress },
+  { label: "Completed", value: TaskStatuses.Completed },
 ];

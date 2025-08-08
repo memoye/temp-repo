@@ -17,7 +17,7 @@ export function CaseDetails({ initialData }: { initialData: Case }) {
     <div>
       <CaseTabs tab={tab} onTabChange={setTab} />
 
-      <section className="@container/case-section space-y-6 py-4">
+      <section className="@container/case-section space-y-6 pt-4">
         <CaseSections tab={tab} data={caseData} />
       </section>
     </div>

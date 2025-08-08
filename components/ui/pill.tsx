@@ -1,3 +1,7 @@
+/**
+ * @see https://www.shadcn.io/components/media/pill
+ */
+
 import { ChevronDownIcon, ChevronUpIcon, MinusIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,7 +18,7 @@ export const Pill = ({
   ...props
 }: PillProps) => (
   <Badge
-    className={cn("gap-2 rounded-full px-3 py-1.5 font-normal", className)}
+    className={cn("gap-2 rounded-full px-2 py-0.5 font-normal", className)}
     variant={variant}
     {...props}
   />
@@ -23,9 +27,9 @@ export const Pill = ({
 export type PillAvatarProps = ComponentProps<typeof AvatarImage> & { fallback?: string };
 
 export const PillAvatar = ({ fallback, className, ...props }: PillAvatarProps) => (
-  <Avatar className={cn("-ml-1 h-4 w-4", className)}>
-    {" "}
-    <AvatarImage {...props} /> <AvatarFallback>{fallback}</AvatarFallback>{" "}
+  <Avatar className={cn("-ml-1 size-4", className)}>
+    <AvatarImage {...props} />
+    <AvatarFallback className="p-px text-[8px] font-semibold">{fallback}</AvatarFallback>
   </Avatar>
 );
 

@@ -3,10 +3,7 @@ import { PageWrapper } from "@/app/_components/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
-import CasesTable from "../cases/_components/cases-table";
-import { CasesManager } from "@/services/case-manager";
 import { QuickTasksStats } from "./_components/quick-tasks-stats";
-import { TasksBoard } from "./_components/boards";
 
 export default async function TasksPage({
   searchParams,
@@ -20,8 +17,7 @@ export default async function TasksPage({
   //   Keyword: search.title ?? "",
   // });
 
-  const tasks = await CasesManager.tasks.getAll();
-  console.log(tasks);
+  // const tasks = await CasesManager.tasks.getAll();
 
   return (
     <PageWrapper className="space-y-6 py-4">

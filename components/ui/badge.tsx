@@ -16,7 +16,7 @@ const badgeVariants = cva(
         accent: "border-transparent bg-accent text-accent-foreground [a&]:hover:bg-accent/90",
         destructive:
           "border-transparent bg-destructive text-white focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 [a&]:hover:bg-destructive/90",
-        ghost: "bg-background text-foreground",
+        ghost: "border-transparent bg-background text-foreground",
         outline:
           "border border-foreground text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
       },

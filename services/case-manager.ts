@@ -16,10 +16,7 @@ const config = { service: "cases", requireAuth: true } as const;
 class CasesService {
   // Main operations
   async getAll(params?: Partial<PaginatedRequestParams>) {
-    return api.get<CaseItem[]>("/", {
-      ...config,
-      params,
-    });
+    return api.get<CaseItem[]>("/", { ...config, params });
   }
 
   async getById(id: Case["id"]) {
@@ -41,9 +38,7 @@ class CasesService {
     ) => api.get<CaseNote[]>(`/${id}/notes`, { ...config, params }),
 
     getById: (caseId: Case["id"], noteId: CaseNote["id"]) =>
-      api.get<CaseNote>(`/${caseId}/notes/${noteId}`, {
-        ...config,
-      }),
+      api.get<CaseNote>(`/${caseId}/notes/${noteId}`, { ...config }),
 
     create: (caseId: Case["id"], data: CaseNoteValues) =>
       api.post(`/${caseId}/notes`, data, { ...config }),
@@ -57,9 +52,7 @@ class CasesService {
       api.get<Task[]>("/tasks", { ...config, params }),
 
     getById: (taskId: Task["id"], caseId?: Case["id"]) =>
-      api.get<Task>(caseId ? `/tasks/${caseId}/${taskId}` : `/tasks/${taskId}`, {
-        ...config,
-      }),
+      api.get<Task>(caseId ? `/tasks/${caseId}/${taskId}` : `/tasks/${taskId}`, { ...config }),
 
     create: (data: TaskValues) => api.post<Task>("/tasks", data, { ...config }),
 
@@ -81,18 +74,17 @@ class CasesService {
     getStatuses: () => api.get<CaseLookups>("/lookups/statuses", { ...config }),
 
     getDocumentCategories: () =>
-      api.get<LookupItem[]>("/lookups/document-categories", {
-        ...config,
-      }),
+      api.get<LookupItem[]>("/lookups/document-categories", { ...config }),
 
     getLocations: () => api.get<LookupItem[]>("/lookups/locations", { ...config }),
 
     getCourts: (id?: string) => api.get<LookupItem[]>(`/lookups/${id}/courts`, { ...config }),
 
     getCustomFields: () =>
-      api.get<CustomCaseFieldLookupItem[]>("/lookups/custom-fields", {
-        ...config,
-      }),
+      api.get<CustomCaseFieldLookupItem[]>("/lookups/custom-fields", { ...config }),
   };
 }
+
+
+
 export const CasesManager = new CasesService();
