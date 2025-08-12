@@ -57,13 +57,12 @@ class CasesService {
     create: (data: TaskValues) => api.post<Task>("/tasks", data, { ...config }),
 
     createComment: (data: TaskCommentValues) =>
-      api.post<Task>(
-        "/tasks/add-comment",
-        { Id: data.id, Comment: data.comment },
-        { ...config },
-      ),
+      api.post<Task>("/tasks/add-comment", null, {
+        ...config,
+        params: { Id: data.id, Comment: data.comment },
+      }),
 
-    update: (data: TaskValues & { id: Task["id"] }) =>
+    update: (data: Omit<TaskValues, "caseNumber"> & { id: Task["id"] }) =>
       api.post<boolean>("/tasks/update", data, { ...config }),
 
     updateStatus: (data: { id: Task["id"]; status: TaskStatus }) =>

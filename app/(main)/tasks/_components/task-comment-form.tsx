@@ -1,24 +1,21 @@
 import { CommentEditor } from "@/components/editor/comment/comment-editor";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "@/components/ui/dialog";
 import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerFooter,
   EmojiPickerSearch,
 } from "@/components/ui/emoji-picker";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { LoadingDots } from "@/components/ui/loading-dots";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { showErrorToast, showSuccessToast } from "@/lib/toast";
+import { useTaskMutations } from "@/hooks/use-task-mutations";
+import { showErrorToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { taskCommentSchema } from "@/schemas/tasks-schema";
-import { CasesManager } from "@/services/case-manager";
 import { Task } from "@/types/tasks";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2Icon, PaperclipIcon, PlusIcon, SendIcon, SmilePlusIcon } from "lucide-react";
+import { PaperclipIcon, PlusIcon, SmilePlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -26,11 +23,12 @@ import { z } from "zod";
 export function TaskCommentForm({
   className,
   taskId,
+  disabled: disableForm,
 }: {
   taskId?: Task["id"];
   className?: string;
+  disabled?: boolean;
 }) {
-  const queryClient = useQueryClient();
   const [emojiOpen, setEmojiOpen] = useState(false);
 
   const form = useForm({
@@ -38,21 +36,21 @@ export function TaskCommentForm({
     values: { id: taskId || 0, comment: "" },
   });
 
-  const { mutate, isPending } = useMutation({
-    mutationKey: ["tasks", "create-comment"],
-    mutationFn: CasesManager.tasks.createComment,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks", taskId] });
-      // showSuccessToast()
-      form.reset();
-    },
-    onError: (error) => {
-      showErrorToast(error.message, { closeButton: true });
-    },
-  });
+  const { addComment } = useTaskMutations(taskId);
+  const { mutate, isPending, isSuccess } = addComment;
 
   function onSubmit(values: z.infer<typeof taskCommentSchema>) {
-    mutate(values);
+    mutate(values, {
+      onError: (_error, { comment }, _context) => {
+        form.setValue("comment", comment);
+      },
+      onSuccess: () => {
+        form.reset();
+      },
+      // onSuccess: () => {
+      // form.setValue("comment", "");
+      // },
+    });
   }
 
   return (
@@ -61,17 +59,17 @@ export function TaskCommentForm({
         onSubmit={form.handleSubmit(onSubmit, (error) =>
           showErrorToast(error.comment?.message ?? "", { closeButton: true }),
         )}
-        className={className}
+        className={cn(className)}
       >
-        <div className="rounded-lg border border-dashed bg-muted">
+        <div className="relative rounded-lg border border-dashed bg-muted">
           <FormField
+            key={isSuccess ? String(isSuccess) : undefined} // force re-render (enable clearing initialHTML on success)
             control={form.control}
             name="comment"
             render={({ field }) => (
               <FormItem>
                 <FormControl>
                   <CommentEditor
-                    // key={field.value}
                     placeholder="Write a comment..."
                     className="rounded-md"
                     initialHtml={field.value}
@@ -86,7 +84,7 @@ export function TaskCommentForm({
           <div className="flex items-center justify-between px-4 py-2">
             <div className="flex items-center gap-2">
               <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
-                <PopoverTrigger asChild>
+                <PopoverTrigger disabled asChild>
                   <Button size="icon-sm" variant="ghost" type="button">
                     <SmilePlusIcon />
                   </Button>
@@ -94,6 +92,7 @@ export function TaskCommentForm({
                 <PopoverContent align="start" className="w-fit p-0">
                   <EmojiPicker
                     className="h-50"
+
                     // onEmojiSelect={({ emoji, label }) => toast(`${emoji} ${label}`)}
                   >
                     <EmojiPickerSearch />
@@ -103,7 +102,7 @@ export function TaskCommentForm({
                 </PopoverContent>
               </Popover>
 
-              <Button type="button" size="icon-sm" variant="ghost">
+              <Button disabled type="button" size="icon-sm" variant="ghost">
                 <PlusIcon className="size-4" />
               </Button>
               {/* <Popover>
@@ -113,7 +112,7 @@ export function TaskCommentForm({
                   TODO: Attachment logic
                 </PopoverContent>
               </Popover> */}
-              <Button type="button" size="icon-sm" variant="ghost">
+              <Button type="button" disabled size="icon-sm" variant="ghost">
                 <PaperclipIcon className="size-4" />
               </Button>
               {/* <Popover>
@@ -128,8 +127,8 @@ export function TaskCommentForm({
             <div>
               <button
                 type="submit"
-                className="relative inline-grid aspect-square place-items-center p-0 text-primary disabled:text-muted-foreground"
-                disabled={!form.formState.isValid || isPending}
+                className="relative inline-grid aspect-square place-items-center rounded-full p-1 text-primary disabled:text-muted-foreground"
+                disabled={!form.formState.isValid || isPending || disableForm}
               >
                 {isPending && (
                   <span className="absolute inset-0 inline-grid animate-in place-items-center rounded-sm bg-muted/50 backdrop-blur-xs fade-in-50 zoom-in">
@@ -137,8 +136,8 @@ export function TaskCommentForm({
                   </span>
                 )}
                 <svg
-                  width="30"
-                  height="30"
+                  width="20"
+                  height="20"
                   viewBox="0 0 31 30"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -153,6 +152,8 @@ export function TaskCommentForm({
               </button>
             </div>
           </div>
+
+          {disableForm && <div className="absolute inset-0 cursor-not-allowed" />}
         </div>
       </form>
     </Form>

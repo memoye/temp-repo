@@ -5,6 +5,7 @@ import {
   EventReminderTypes,
   RecurringRuleTypes,
   TaskPriorities,
+  TaskReminderTypes,
   TaskStatuses,
   TimeUnits,
 } from "./enum-values";
@@ -38,10 +39,15 @@ export const daysOfWeekOptions = [
   { label: "Saturday", value: 6 },
 ];
 
-export const reminderTypeOptions = [
+export const eventReminderTypeOptions = [
   { value: EventReminderTypes.Email, label: "Email Notification" },
   { value: EventReminderTypes.InApp, label: "In-App Notification" },
   { value: EventReminderTypes.Both, label: "Both Email and In-App Notifications" },
+];
+
+export const taskReminderTypeOptions = [
+  { value: TaskReminderTypes.Email, label: "Email Notification" },
+  { value: TaskReminderTypes.Push, label: "Push Notification" },
 ];
 
 export const timeUnitOptions = [

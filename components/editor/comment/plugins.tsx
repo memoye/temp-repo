@@ -6,37 +6,36 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { ContentEditable } from "@/components/editor/content-editable";
 import { KeyboardShortcutPlugin } from "../plugins/keyboard-shortcut-plugin";
-import { ToolbarPlugin } from "../plugins/toolbar/toolbar-plugin";
-import { FormatParagraph } from "../plugins/block-format/format-paragraph";
-import { FormatHeading } from "../plugins/block-format/format-heading";
-import { FormatNumberedList } from "../plugins/block-format/format-numbered-list";
-import { FormatBulletedList } from "../plugins/block-format/format-bulleted-list";
-import { FormatCheckList } from "../plugins/block-format/format-check-list";
-import { FormatQuote } from "../plugins/block-format/format-quote";
-import { HistoryToolbarPlugin } from "../plugins/toolbar/history-toolbar-plugin";
-import { cn } from "@/lib/utils";
+// import { ToolbarPlugin } from "../plugins/toolbar/toolbar-plugin";
+// import { FormatParagraph } from "../plugins/block-format/format-paragraph";
+// import { FormatHeading } from "../plugins/block-format/format-heading";
+// import { FormatNumberedList } from "../plugins/block-format/format-numbered-list";
+// import { FormatBulletedList } from "../plugins/block-format/format-bulleted-list";
+// import { FormatCheckList } from "../plugins/block-format/format-check-list";
+// import { FormatQuote } from "../plugins/block-format/format-quote";
+// import { HistoryToolbarPlugin } from "../plugins/toolbar/history-toolbar-plugin";
+// import { cn } from "@/lib/utils";
 import { ActionsPlugin } from "../plugins/action/actions-plugin";
 import { MaxLengthPlugin } from "../plugins/action/max-length-plugin";
 import { CharacterLimitPlugin } from "../plugins/action/character-limit-plugin";
-import { BlockFormatDropDown } from "../plugins/toolbar/block-format-toolbar-plugin";
-import { Button } from "@/components/ui/button";
-import { HelpCircleIcon, Trash2Icon } from "lucide-react";
-import { FontFormatToolbarPlugin } from "../plugins/toolbar/font-format-toolbar-plugin";
-import { Separator } from "@/components/ui/separator";
+// import { BlockFormatDropDown } from "../plugins/toolbar/block-format-toolbar-plugin";
+// import { Button } from "@/components/ui/button";
+// import { HelpCircleIcon, Trash2Icon } from "lucide-react";
+// import { FontFormatToolbarPlugin } from "../plugins/toolbar/font-format-toolbar-plugin";
+// import { Separator } from "@/components/ui/separator";
 import { HashtagPlugin } from "@lexical/react/LexicalHashtagPlugin";
 import { ClickableLinkPlugin } from "@lexical/react/LexicalClickableLinkPlugin";
 import { AutoLinkPlugin } from "../plugins/auto-link-plugin";
 import { LinkPlugin } from "../plugins/link-plugin";
 import { FloatingLinkEditorPlugin } from "../plugins/floating-link-editor-plugin";
-import { LinkToolbarPlugin } from "../plugins/toolbar/link-toolbar-plugin";
-import { FontSizeToolbarPlugin } from "../plugins/toolbar/font-size-toolbar-plugin";
+// import { LinkToolbarPlugin } from "../plugins/toolbar/link-toolbar-plugin";
+// import { FontSizeToolbarPlugin } from "../plugins/toolbar/font-size-toolbar-plugin";
 import type { Nullable } from "@/types/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AutoBlockPlugin } from "../plugins/auto-block-plugin";
-import { FontColorToolbarPlugin } from "../plugins/toolbar/font-color-toolbar-plugin";
-import { FontBackgroundToolbarPlugin } from "../plugins/toolbar/font-bg-toolbar-plugin";
-import { SubSuperToolbarPlugin } from "../plugins/toolbar/sub-super-toolbar-plugin";
-import { ClearFormattingToolbarPlugin } from "../plugins/toolbar/clear-formatting-toolbar-plugin";
+// import { FontColorToolbarPlugin } from "../plugins/toolbar/font-color-toolbar-plugin";
+// import { FontBackgroundToolbarPlugin } from "../plugins/toolbar/font-bg-toolbar-plugin";
+// import { SubSuperToolbarPlugin } from "../plugins/toolbar/sub-super-toolbar-plugin";
+// import { ClearFormattingToolbarPlugin } from "../plugins/toolbar/clear-formatting-toolbar-plugin";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $generateHtmlFromNodes } from "@lexical/html";
 import { $generateNodesFromDOM } from "@lexical/html";
@@ -50,10 +49,10 @@ import { AutoEmbedPlugin } from "../plugins/embeds/auto-embed-plugin";
 import { FigmaPlugin } from "../plugins/embeds/figma-plugin";
 import { TwitterPlugin } from "../plugins/embeds/twitter-plugin";
 import { YouTubePlugin } from "../plugins/embeds/youtube-plugin";
-import { BlockInsertPlugin } from "../plugins/toolbar/block-insert-plugin";
-import { InsertImage } from "../plugins/toolbar/block-insert/insert-image";
-import { InsertInlineImage } from "../plugins/toolbar/block-insert/insert-inline-image";
-import { InsertEmbeds } from "../plugins/toolbar/insert-embeds";
+// import { BlockInsertPlugin } from "../plugins/toolbar/block-insert-plugin";
+// import { InsertImage } from "../plugins/toolbar/block-insert/insert-image";
+// import { InsertInlineImage } from "../plugins/toolbar/block-insert/insert-inline-image";
+// import { InsertEmbeds } from "../plugins/toolbar/insert-embeds";
 
 interface PluginsProps {
   placeholder?: string;
@@ -134,63 +133,6 @@ export function Plugins({
 
   return (
     <div className="relative">
-      {/* toolbar plugins */}
-      {/* {!hideToolbar && (
-        <ToolbarPlugin>
-          {({ blockType: _ }) => (
-            <div
-              className={cn(
-                "sticky top-0 z-10 flex justify-between gap-2 overflow-auto border-b p-1 pr-0! align-middle",
-                hasError ? "border-destructive bg-destructive/10" : "border-input",
-              )}
-            >
-              <div className="flex items-center gap-1 align-middle">
-                <BlockFormatDropDown>
-                  <FormatParagraph />
-                  <FormatHeading levels={["h2", "h3", "h4"]} />
-                  <FormatNumberedList />
-                  <FormatBulletedList />
-                  <FormatCheckList />
-                  <FormatQuote />
-                </BlockFormatDropDown>
-
-                <FontSizeToolbarPlugin />
-
-                <div className="flex items-center -space-x-px">
-                  <FontBackgroundToolbarPlugin className="rounded-r-none" />
-                  <FontColorToolbarPlugin className="rounded-l-none" />
-                </div>
-
-                <Separator orientation="vertical" className="mx-0.5" />
-
-                <div className="flex items-center -space-x-0">
-                  <FontFormatToolbarPlugin className="rounded-r-none" format="bold" />
-                  <FontFormatToolbarPlugin className="rounded-none" format="italic" />
-                  <FontFormatToolbarPlugin className="rounded-none" format="underline" />
-                  <FontFormatToolbarPlugin className="rounded-l-none" format="strikethrough" />
-                </div>
-
-                <SubSuperToolbarPlugin />
-
-                <Separator orientation="vertical" className="mx-0.5" />
-
-                <LinkToolbarPlugin />
-              </div>
-              <div
-                className={cn(
-                  "sticky right-0 flex items-center border-l bg-background px-1",
-                  hasError ? "border-destructive" : "border-input",
-                )}
-              >
-                <HistoryToolbarPlugin />
-                <Separator orientation="vertical" className="mx-0.5" />
-                <ClearFormattingToolbarPlugin />
-              </div>
-            </div>
-          )}
-        </ToolbarPlugin>
-      )} */}
-
       <div className="relative">
         <RichTextPlugin
           contentEditable={

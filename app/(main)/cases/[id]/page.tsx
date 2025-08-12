@@ -11,10 +11,10 @@ import { BriefcaseIcon } from "lucide-react";
 export default async function CaseDetailsPage({
   params,
 }: {
-  params: Promise<{ caseId: Case["id"] }>;
+  params: Promise<{ id: Case["id"] }>;
 }) {
-  const { caseId } = await params;
-  const { payload: caseData } = await CasesManager.getById(caseId);
+  const { id } = await params;
+  const { payload: caseData } = await CasesManager.getById(id);
 
   if (!caseData) {
     notFound();

@@ -3,18 +3,9 @@
 import { editorTheme } from "@/components/editor/themes/editor-theme";
 import { nodes } from "../nodes";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
-
 import { cn } from "@/lib/utils";
 import type { RichTextEditorProps } from "../types";
 import { Plugins } from "./plugins";
-import {
-  EmojiPicker,
-  EmojiPickerContent,
-  EmojiPickerFooter,
-  EmojiPickerSearch,
-} from "@/components/ui/emoji-picker";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { SmilePlusIcon } from "lucide-react";
 
 export function CommentEditor({
   placeholder = "Start writing...",
@@ -38,7 +29,7 @@ export function CommentEditor({
         <Plugins
           placeholder={placeholder}
           contentEditableClassName={cn(
-            "max-h-[250px] min-h-[100px] p-4 text-sm focus:outline-none",
+            "max-h-[250px] min-h-[50px] p-4 text-sm focus:outline-none",
             contentEditableClassName,
           )}
           maxLength={maxLength}

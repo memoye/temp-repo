@@ -28,7 +28,7 @@ import type { CalendarView } from "@/hooks/use-custom-calendar";
 import { cn, type CalendarEvent } from "@/lib/utils";
 import { Schedules } from "@/services/schedules";
 import { EventStatuses } from "@/lib/enum-values";
-import { reminderTypeOptions, timeUnitOptions } from "@/lib/input-fields-options";
+import { eventReminderTypeOptions, timeUnitOptions } from "@/lib/input-fields-options";
 
 interface AppointmentEventProps {
   appointment: CalendarEvent;
@@ -108,7 +108,7 @@ export function AppointmentEvent({ appointment, view }: AppointmentEventProps) {
   };
 
   const getReminderTypeLabel = (value: number) => {
-    return reminderTypeOptions.find((type) => type.value === value)?.label || "Unknown";
+    return eventReminderTypeOptions.find((type) => type.value === value)?.label || "Unknown";
   };
 
   const eventType = eventTypes?.find((type) => type.id === event.eventType?.id);

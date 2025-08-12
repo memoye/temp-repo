@@ -16,7 +16,7 @@ export function Toaster({ className, ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast: cn(
-            "toast group py-5 pl-11 group-[.toaster]:border-border group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:shadow-lg",
+            "toast group py-5 pl-11 group-[.toaster]:border-border group-[.toaster]:bg-background! group-[.toaster]:text-foreground group-[.toaster]:shadow-lg",
             className,
           ),
           description: "group-[.toast]:text-muted-foreground",

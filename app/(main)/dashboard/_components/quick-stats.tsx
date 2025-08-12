@@ -1,3 +1,5 @@
+"use client";
+
 import type { StatTrend } from "@/types/dashboard";
 import { statMeta } from "@/config/stat-meta";
 import { QuickStat } from "@/types/dashboard";
@@ -9,12 +11,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useTasksQuery } from "@/hooks/use-tasks";
 
 type QuickStatsProps = {
   initialData: QuickStat[];
 };
 export function QuickStats({ initialData }: QuickStatsProps) {
   const data = initialData;
+
+  const { tasks } = useTasksQuery();
 
   return (
     <div className="grid grid-cols-1 gap-6 @3xl/main:grid-cols-2 @7xl/main:grid-cols-4">

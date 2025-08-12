@@ -28,7 +28,13 @@ const TASK_STATUS_CONFIG = {
     ),
   },
 };
-export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+export function TaskStatusBadge({
+  status,
+  className,
+}: {
+  status: TaskStatus;
+  className?: string;
+}) {
   const { icon, label } = TASK_STATUS_CONFIG[status];
 
   return (
@@ -42,6 +48,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
           "bg-warning/10 text-warning": status === TaskStatuses.InProgress,
           "bg-primary/10 text-success": status === TaskStatuses.Completed,
         },
+        className,
       )}
     >
       {icon}

@@ -6,7 +6,8 @@ import { twMerge } from "tailwind-merge";
 import { Event } from "@/types/schedules";
 import { addMinutes } from "date-fns";
 import { showWarningToast } from "./toast";
-import { Task, TaskItem, TaskPriority, TaskStatus } from "@/types/tasks";
+import DOMPurify from "dompurify";
+import type { TaskItem, TaskStatus } from "@/types/tasks";
 
 /**
  * className helper
@@ -190,6 +191,21 @@ export function flattenToSearchParams(
   return params.toString();
 }
 
+/**
+ * Remove keys without values from searchParams
+ */
+export function trimSearchParams(searchParams: string) {
+  const params = new URLSearchParams(searchParams);
+
+  const paramsObj = Object.fromEntries(params);
+
+  Object.entries(paramsObj).forEach(([key, val]) => {
+    if (!val) params.delete(key);
+  });
+
+  return params.toString();
+}
+
 export type CalendarEvent = {
   title: Event["title"];
   start: Date;
@@ -301,3 +317,10 @@ export function getTaskStatusLabel(status: TaskStatus) {
   }
 }
 
+export function sanitizeHTMLString(html: string) {
+  return DOMPurify.sanitize(html);
+}
+
+export function objectIsEmpty(obj: Record<string, unknown>) {
+  return Object.keys(obj).length === 0;
+}

@@ -54,7 +54,7 @@ import { Fragment, useState } from "react";
 import {
   daysOfWeekOptions,
   recurringRuleTypeOptions,
-  reminderTypeOptions,
+  eventReminderTypeOptions,
   timeUnitOptions,
 } from "@/lib/input-fields-options";
 import {
@@ -614,7 +614,7 @@ export function RemindersSection() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {reminderTypeOptions.map((option) => (
+                          {eventReminderTypeOptions.map((option) => (
                             <SelectItem key={option.value} value={String(option.value)}>
                               {option.label}
                             </SelectItem>
@@ -716,7 +716,7 @@ export function RemindersSection() {
                     }
                     {/* {getEventReminderTypeLabel(reminder.reminderType)} */}
                     {
-                      reminderTypeOptions.find((rt) => rt.value === reminder.reminderType)
+                      eventReminderTypeOptions.find((rt) => rt.value === reminder.reminderType)
                         ?.label
                     }
                     &nbsp;

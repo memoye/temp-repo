@@ -13,28 +13,27 @@ import {
   AlertCircleIcon,
   CheckCheckIcon,
   CheckIcon,
-  ChevronDownIcon,
   ClockIcon,
-  EllipsisVerticalIcon,
+  Edit2Icon,
   EyeIcon,
   ListIcon,
-  Trash2Icon,
 } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { useSession } from "next-auth/react";
 import { TaskDeadline } from "./task-deadline";
 import { Popover, PopoverContent, PopoverItem, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import { taskStatusOptions } from "@/lib/input-fields-options";
 import { Dot } from "@/components/ui/dot";
+import Link from "next/link";
+import { useCaseDetailsContext } from "../../cases/[id]/case-details";
 
-const STATUS_ICONS = {
-  [TaskStatuses.Todo]: ListIcon,
-  [TaskStatuses.NotStarted]: AlertCircleIcon,
-  [TaskStatuses.InProgress]: ClockIcon,
-  [TaskStatuses.Completed]: CheckCheckIcon,
-};
+// const STATUS_ICONS = {
+//   [TaskStatuses.Todo]: ListIcon,
+//   [TaskStatuses.NotStarted]: AlertCircleIcon,
+//   [TaskStatuses.InProgress]: ClockIcon,
+//   [TaskStatuses.Completed]: CheckCheckIcon,
+// };
 
 const STATUS_COLORS = {
   [TaskStatuses.Todo]: "var(--color-muted-foreground)",
@@ -95,14 +94,15 @@ export function TasksBoard({
   const [columns, setColumns] = React.useState<Record<TaskColumnId, TaskItem[]>>(initColumns);
 
   const { updateStatus } = useTaskMutations(queryKey);
-  // set default status for tasks outside the board
-  React.useEffect(() => {
-    tasks.forEach((task) => {
-      if (![1, 2, 3, 4].includes(task.status)) {
-        updateStatus.mutate({ id: task.id, status: 1 as TaskStatus });
-      }
-    });
-  }, []);
+
+  /** Effect to set default status for tasks with unrecognized status */
+  // useMount(() => {
+  //   tasks.forEach((task) => {
+  //     if (![1, 2, 3, 4].includes(task.status)) {
+  //       updateStatus.mutate({ id: task.id, status: 1 as TaskStatus });
+  //     }
+  //   });
+  // });
 
   function handleStatusUpdate({
     id,
@@ -186,8 +186,8 @@ interface TaskCardProps extends Omit<React.ComponentProps<typeof Kanban.Item>, "
 }
 
 function TaskCard({ task, ...props }: TaskCardProps) {
-  const router = useRouter();
   const { data } = useSession();
+  const { tab, tabsKey } = useCaseDetailsContext();
   const userId = data?.user.id;
   const isOwner =
     userId === String(task.assignedTo.id) || userId === task.assignedTo.contactId;
@@ -204,32 +204,30 @@ function TaskCard({ task, ...props }: TaskCardProps) {
        *
        *  This workaround is because if it renders inside of Kanban.Item,
        *  its mouse events won't work. Something to do with dnd hijacking the mouse events.
-       *
        *                                                                      - Memoye
        * */}
       <div className="absolute top-2.5 right-1.5 flex items-center gap-0">
         <Popover open={openStatusUpdate} onOpenChange={setOpenStatusUpdate}>
           <PopoverTrigger asChild title="Update status" className="p-0!">
-            <Button type="button" className="rounded-sm" size={"icon-sm"} variant="ghost">
-              <ChevronDownIcon
-                className={cn(
-                  "size-3 transition-[background-color,rotate]",
-                  openStatusUpdate && "rotate-90",
-                )}
-              />
+            <Button
+              type="button"
+              className={cn("rounded-sm", openStatusUpdate && "bg-muted")}
+              size={"icon-sm"}
+              variant="ghost"
+            >
+              <Edit2Icon className="size-2.5 transition-[background-color,rotate]" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            className="z-50 w-34 overflow-hidden rounded-md border bg-card p-0"
-            align="start"
-            side="left"
-            sideOffset={-4}
+            className="z-50 w-28 overflow-hidden rounded-md border bg-card p-0"
+            align="end"
+            // sideOffset={-4}
           >
-            <div className="bg-muted px-3 py-2 text-[10px] font-semibold">UPDATE STATUS</div>
+            <div className="bg-muted px-2 py-1.5 text-[8px] font-semibold">UPDATE STATUS</div>
             {taskStatusOptions.map(({ value, label }) => (
               <PopoverItem
                 key={value}
-                className="flex items-center justify-between"
+                className="flex items-center justify-between px-2 py-1 text-[10px]"
                 onClick={() => {
                   if (task.status === value) {
                     setOpenStatusUpdate(false);
@@ -258,7 +256,7 @@ function TaskCard({ task, ...props }: TaskCardProps) {
                     style={{
                       color: STATUS_COLORS[value],
                     }}
-                  />{" "}
+                  />
                   {label}
                 </span>
                 {task.status === value && (
@@ -268,28 +266,11 @@ function TaskCard({ task, ...props }: TaskCardProps) {
             ))}
           </PopoverContent>
         </Popover>
-
-        <Popover>
-          <PopoverTrigger asChild className="p-0">
-            <Button type="button" className="rounded-sm" size={"icon-sm"} variant="ghost">
-              <EllipsisVerticalIcon className="size-3" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-30 p-1" align="end">
-            <PopoverItem
-              onClick={() => router.push(`/tasks/${task.caseId}/${task.id}`)}
-              onMouseOver={() => router.prefetch(`/tasks/${task.caseId}/${task.id}`)}
-              icon={<EyeIcon className="size-3" />}
-              asChild
-            >
-              Open
-            </PopoverItem>
-
-            <PopoverItem variant="destructive" icon={<Trash2Icon className="size-3" />}>
-              Delete
-            </PopoverItem>
-          </PopoverContent>
-        </Popover>
+        <Button type="button" className="rounded-sm" size={"icon-sm"} variant="ghost" asChild>
+          <Link href={`/tasks/${task.caseId}/${task.id}?${tabsKey}=${tab}`}>
+            <EyeIcon className="size-3!" />
+          </Link>
+        </Button>
       </div>
 
       {/* Card */}
@@ -306,9 +287,7 @@ function TaskCard({ task, ...props }: TaskCardProps) {
               className="line-clamp-2 w-45 text-sm font-medium"
               title={task.title.length > 10 ? task.title : undefined}
             >
-              {task.title} Lorem ipsum dolor sit amet consectetur adipisicing elit. Accusamus,
-              dolorem? Corporis voluptate porro quia temporibus id adipisci voluptates
-              cupiditate ut!
+              {task.title}
             </p>
 
             <div className="size-4" aria-hidden />

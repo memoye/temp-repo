@@ -18,7 +18,7 @@ export type TaskPriority = ValueUnion<typeof TaskPriorities>;
 export type TaskComment = {
   comment: string;
   createdBy: string;
-  updatedBy: null;
+  updatedBy: string | null;
 };
 
 export type TaskReminder = {

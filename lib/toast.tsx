@@ -7,8 +7,8 @@ export const showSuccessToast = (message: string | React.ReactNode, data?: Exter
     ...{
       dismissible: true,
       classNames: {
-        toast: "border-success",
-        closeButton: "border-success text-success ",
+        toast: "border-success!",
+        closeButton: "border-success! text-success!",
       },
       ...data,
     },
@@ -20,8 +20,8 @@ export const showErrorToast = (message: string | React.ReactNode, data?: Externa
     ...{
       dismissible: true,
       classNames: {
-        toast: "border-destructive",
-        closeButton: "border-destructive text-destructive",
+        toast: "border-destructive!",
+        closeButton: "border-destructive! text-destructive!",
       },
       ...data,
     },
@@ -34,8 +34,8 @@ export const showInfoToast = (message: string | React.ReactNode, data?: External
       dismissible: true,
       ...data,
       classNames: {
-        toast: "border-primary",
-        closeButton: "border-primary text-primary ",
+        toast: "border-primary!",
+        closeButton: "border-primary! text-primary!",
       },
     },
   });
@@ -50,8 +50,8 @@ export const showWarningToast = (message: string | React.ReactNode, data?: Exter
       dismissible: true,
       ...data,
       classNames: {
-        toast: "border-warning",
-        closeButton: "border-warning text-warning ",
+        toast: "border-warning!",
+        closeButton: "border-warning! text-warning!",
       },
     },
   });

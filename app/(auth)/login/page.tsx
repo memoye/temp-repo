@@ -6,15 +6,14 @@ import { Button } from "@/components/ui/button";
 import { LoginButton } from "@/app/_components/login-button";
 import { ShieldCheckIcon } from "lucide-react";
 
-export default function ImprovedLoginPage() {
+export default function LoginPage() {
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 p-6 md:p-10">
       {/* Background decoration */}
-      <div className="bg-grid-black/[0.02] absolute inset-0 bg-[size:60px_60px]" />
-      <div className="absolute top-0 right-0 left-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-primary/10 opacity-20 blur-[100px]" />
+      <div className="absolute top-0 right-0 left-0 z-0 m-auto h-[310px] w-[310px] rounded-full bg-secondary opacity-40 blur-[100px]" />
 
-      <div className="relative w-full max-w-sm">
-        <div className="flex flex-col gap-8 rounded-xl bg-card/50 px-6 py-8 shadow-lg backdrop-blur-sm md:border md:px-8 md:py-10">
+      <div className="relative z-50 w-full max-w-sm">
+        <div className="flex flex-col gap-8 rounded-xl py-8 backdrop-blur-sm sm:px-6 md:border md:bg-card/50 md:px-8 md:py-10 md:shadow-lg">
           {/* Header Section */}
           <div className="flex flex-col items-center gap-4">
             <Link

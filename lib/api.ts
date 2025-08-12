@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import type { ApiResponse, Service, TokenResponse } from "@/types/common";
 import { tokenManager } from "./token-manager";
-import { devLog, flattenToSearchParams } from "./utils";
+import { devLog, flattenToSearchParams, trimSearchParams } from "./utils";
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const apiVersion = process.env.NEXT_PUBLIC_API_VERSION;
@@ -176,7 +176,10 @@ export class ApiClient {
     if (params) {
       if (!endpoint.includes("?")) endpoint += "?";
 
-      endpoint += typeof params === "string" ? params : flattenToSearchParams(params);
+      endpoint +=
+        typeof params === "string"
+          ? trimSearchParams(params)
+          : trimSearchParams(flattenToSearchParams(params));
     }
 
     return this.makeRequest<T>(endpoint, { requireAuth: true, ...opts, method: "GET" });
@@ -192,7 +195,10 @@ export class ApiClient {
     if (params) {
       if (!endpoint.includes("?")) endpoint += "?";
 
-      endpoint += typeof params === "string" ? params : flattenToSearchParams(params);
+      endpoint +=
+        typeof params === "string"
+          ? trimSearchParams(params)
+          : trimSearchParams(flattenToSearchParams(params));
     }
 
     return this.makeRequest<T>(endpoint, {
@@ -213,7 +219,10 @@ export class ApiClient {
     if (params) {
       if (!endpoint.includes("?")) endpoint += "?";
 
-      endpoint += typeof params === "string" ? params : flattenToSearchParams(params);
+      endpoint +=
+        typeof params === "string"
+          ? trimSearchParams(params)
+          : trimSearchParams(flattenToSearchParams(params));
     }
 
     return this.makeRequest<T>(endpoint, {
@@ -248,7 +257,10 @@ export class ApiClient {
     if (params) {
       if (!endpoint.includes("?")) endpoint += "?";
 
-      endpoint += typeof params === "string" ? params : flattenToSearchParams(params);
+      endpoint +=
+        typeof params === "string"
+          ? trimSearchParams(params)
+          : trimSearchParams(flattenToSearchParams(params));
     }
 
     return this.makeRequest<T>(endpoint, {

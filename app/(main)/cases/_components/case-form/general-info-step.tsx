@@ -35,11 +35,7 @@ import {
 } from "@/components/ui/combobox";
 import { useCountriesLookup } from "@/hooks/lookups/use-countries-lookup";
 import { useFirmDetails } from "@/hooks/use-firm-details";
-import {
-  useCaseCourts,
-  useCaseLocations,
-  useCaseLookups,
-} from "@/hooks/lookups/use-case-lookups";
+import { useCaseCourts, useCaseLocations } from "@/hooks/lookups/use-case-lookups";
 import { useFirmUsers } from "@/hooks/use-firm-users";
 import { MultiSelectField } from "@/components/ui/combobox/multiselect-field";
 import { usePracticeAreasLookup } from "@/hooks/lookups/use-practice-areas-lookup";
@@ -47,7 +43,7 @@ import { useFirmClients } from "@/hooks/use-firm-clients";
 import Link from "next/link";
 import { useState } from "react";
 import { useDebounceValue } from "@/hooks/use-debounce-value";
-import { RegularEditor } from "@/components/editor/regular/regular-editor";
+// import { RegularEditor } from "@/components/editor/regular/regular-editor";
 import { Label } from "@/components/ui/label";
 import { useDocumentCategories } from "@/hooks/lookups/use-document-categories";
 import { Textarea } from "@/components/ui/textarea";
