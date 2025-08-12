@@ -1,0 +1,27 @@
+"use client";
+
+import { ImageIcon } from "lucide-react";
+import { InsertImageDialog } from "../../images-plugin";
+import { SelectItem } from "@/components/ui/select";
+import { useToolbarContext } from "@/context/editor/toolbar-context";
+
+export function InsertImage() {
+  const { activeEditor, showModal } = useToolbarContext();
+
+  return (
+    <SelectItem
+      value="image"
+      onPointerUp={() => {
+        showModal("Insert Image", (onClose) => (
+          <InsertImageDialog activeEditor={activeEditor} onClose={onClose} />
+        ));
+      }}
+      className=""
+    >
+      <div className="flex items-center gap-1">
+        <ImageIcon className="size-4" />
+        <span>Image</span>
+      </div>
+    </SelectItem>
+  );
+}
